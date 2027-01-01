@@ -1,0 +1,31 @@
+{
+  "from": "My Guide <forms@example.com>",
+  "newsletter": {
+    "recipient": "",
+    "webhook": "",
+    "subject": "New newsletter subscriber",
+    "success": "You're on the list. See you next month."
+  },
+  "suggest": {
+    "recipient": "",
+    "webhook": "",
+    "subject": "Address suggestion",
+    "success": "Thank you! We'll take a look."
+  },
+  "desk": {
+    "recipient": "",
+    "webhook": "",
+    "subject": "City desk application",
+    "success": "Thank you. We'll be in touch."
+  },
+  "bug": {
+    "recipient": "",
+    "webhook": "",
+    "subject": "Bug report",
+    "success": "Thanks, that's with us now.",
+    "title": "Report a bug",
+    "text": "Something broken, or a detail that's wrong? Tell us what you saw.",
+    "button": "Send report",
+    "fileLabel": "Screenshot or file (optional, up to 5 MB)"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "name": "Oficina Verde",
+  "published": true,
+  "city": "lisbon",
+  "neighbourhood": "Príncipe Real",
+  "category": "lifestyle",
+  "categories": [
+    "lifestyle"
+  ],
+  "price": 2,
+  "address": "1 Example Street, Lisbon",
+  "lat": 38.7168,
+  "lng": -9.1487,
+  "timezone": "Europe/Lisbon",
+  "hours": {
+    "mon": "11:00-19:00",
+    "tue": "11:00-19:00",
+    "wed": "11:00-19:00",
+    "thu": "11:00-19:00",
+    "fri": "11:00-19:00",
+    "sat": "11:00-18:00",
+    "sun": null
+  },
+  "lede": "Garden tools, seed packets and a courtyard you can sit in.",
+  "description": "A sample garden shop with a café inside.",
+  "why": "We included it because the courtyard is as good as the shop.",
+  "lookFor": [
+    "Seed packets",
+    "Terracotta"
+  ],
+  "features": [
+    "independent",
+    "cafe",
+    "conscious"
+  ],
+  "tip": null,
+  "website": "https://oficina-verde.example",
+  "instagram": "",
+  "photos": [
+    {
+      "image": "/images/uploads/sample-oficina-verde.jpg"
+    }
+  ],
+  "placeholderHue": 120
+}

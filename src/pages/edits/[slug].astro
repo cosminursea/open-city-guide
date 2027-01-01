@@ -1,0 +1,44 @@
+---
+import Base from "../../layouts/Base.astro";
+import Ph from "../../components/Ph.astro";
+import SaveButton from "../../components/SaveButton.astro";
+import OpenStatus from "../../components/OpenStatus.astro";
+import { getAll, getEdits } from "../../lib/content";
+import Crumbs from "../../components/Crumbs.astro";
+import { coverCredit, coverSrc, shopUrl } from "../../lib/util";
+import { ogEdit } from "../../lib/og";
+import { md } from "../../lib/markdown";
+import { latest, shopDate } from "../../lib/meta";
+
+export async function getStaticPaths() {
+  return (await getEdits()).map((e) => ({ params: { slug: e.id }, props: { edit: e } }));
+}
+const { edit } = Astro.props;
+const e = edit.data;
+const { shopById: shops, guideById } = await getAll();
+const guides = Object.fromEntries(Object.entries(guideById).map(([k, g]) => [k, g.data.name]));
+const items = e.items.filter((i) => shops[i.shop]);
+// Dated by its most recently checked address.
+const updated = latest(items.map((i) => shopDate(shops[i.shop], guideById[shops[i.shop].data.city])));
+---
+<Base title={e.title} description={e.dek} og={ogEdit(edit.id)} ogAlt={`${e.kicker}: ${e.title}`} article updated={updated}>
+  <div class="wrap">
+    <Crumbs items={[{ label: "Home", url: "/" }, { label: e.kicker }]} />
+    <div class="g"><div class="d-8 t-12"><h1 class="h1">{e.title}</h1><p class="lede" style="margin-top:12px">{e.dek}</p></div></div>
+    <div style="margin-top:32px"><Ph caption={e.title} ratio="r-wide" hue={shops[items[0].shop].data.placeholderHue} src={e.cover} credit={e.coverCredit} eager /></div>
+    {md(e.intro) && <div class="g edit-story"><div class="prose d-8 t-12" set:html={md(e.intro)} /></div>}
+    <div class="sec" style="padding-top:48px">
+      {items.map((it, i) => { const s = shops[it.shop], url = shopUrl(s); return (
+        <article class="g edit-item" data-shop-photo={s.id}>
+          <span class="edit-num d-1 t-12" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+          <div class="d-5 t-6"><h2 class="h2"><a href={url}>{s.data.name}</a></h2>
+            <p class="small edit-where"><span>{s.data.neighbourhood}, {guides[s.data.city]}</span><span class="edit-status"><OpenStatus slug={s.id} mode="text" /></span></p>
+            {md(it.note) && <div class="prose edit-note" set:html={md(it.note)} />}<div class="btns"><a class="btn sm light" href={url}>Hours and map<span class="vh"> for {s.data.name}</span></a><SaveButton slug={s.id} name={s.data.name} /></div></div>
+          <a href={url} class="d-6 t-6" tabindex="-1" aria-hidden="true"><Ph caption={s.data.name} ratio="r-land" hue={s.data.placeholderHue} src={coverSrc(s)} credit={coverCredit(s)} /></a>
+        </article>
+      ); })}
+    </div>
+    {md(e.outro) && <div class="g edit-story edit-outro"><div class="prose d-8 t-12" set:html={md(e.outro)} /></div>}
+    <div class="pager"><a class="btn light" href="/">Home</a><button class="btn" data-save-many={items.map((i) => i.shop).join(",")} data-label={`Save all ${items.length}`}>Save all {items.length}</button></div>
+  </div>
+</Base>

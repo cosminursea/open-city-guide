@@ -1,0 +1,137 @@
+---
+import "../styles/global.css";
+import { SITE } from "../lib/settings";
+import { getAll } from "../lib/content";
+import { hoursArray } from "../lib/util";
+import { closuresData, holidayData } from "../lib/closures";
+import { assetUrl } from "../lib/images";
+import { OG_DEFAULT, OG_W, OG_H } from "../lib/og";
+import { LOGO_PNG, TOUCH_ICON } from "../lib/logo";
+import { BUILT } from "../lib/meta";
+import CookieConsent from "../components/CookieConsent.astro";
+import BugReport from "../components/BugReport.astro";
+
+// og: the share image made for this page at build time (src/pages/og/), with its alt text.
+// noindex: keep the page out of search engines (it is also left out of the sitemap).
+// taglineH1: the page has no heading of its own (the home page), so the tagline becomes its h1.
+// article: a guide, shop or article page, shared as an article with its own date.
+// updated: when the page's content last changed (ISO date, see src/lib/meta.ts); empty = the day of the build.
+interface Props { title?: string; description?: string; og?: string; ogAlt?: string; noindex?: boolean; jsonLd?: object | object[]; taglineH1?: boolean; article?: boolean; updated?: string | null }
+const { title, description, og = OG_DEFAULT, ogAlt, noindex = false, jsonLd, taglineH1 = false, article = false, updated } = Astro.props;
+const desc = description || SITE.description || SITE.tagline;
+// Without a title of its own (the home page with Browser tab title empty) the page is called by the site
+// name alone; the description stays in the description tag, so the title stays short in search results.
+// A long title (a shop with a long name) drops the site name rather than run past the ~60 characters Google shows.
+const withName = title ? `${title} — ${SITE.name}` : SITE.name;
+const fullTitle = title && withName.length > 60 ? title : withName;
+const author = SITE.author || SITE.name;
+const date = updated || BUILT;
+const logoPng = new URL(LOGO_PNG, Astro.site).toString();
+const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+const ogImage = new URL(og, Astro.site).toString();
+const ogImageAlt = ogAlt || fullTitle;
+// Cloudflare Turnstile's public site key (Cloudflare Pages → Settings → Variables, at build time); see README.
+const turnstileKey = String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || SITE.turnstileSiteKey).trim();
+const ld = (Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []).map((x) => JSON.stringify(x).replace(/</g, "\\u003c"));
+
+// Opening hours for every shop, so cards anywhere can show live open/closed status, with the dated
+// exceptions on top: the shop's own closures (x), its city's (cx) and public holidays (hol).
+const { shops, guides, listed } = await getAll();
+const hoursData = {
+  shops: Object.fromEntries(shops.map((s) => [s.id, { tz: s.data.timezone, city: s.data.city, h: hoursArray(s), ...(s.data.closures.length ? { x: closuresData(s.data.closures) } : {}) }])),
+  cities: Object.fromEntries(guides.map((g) => [g.id, g.data.timezone])),
+  listed: [...listed],
+  ...holidayData(guides),
+};
+
+// Menu: an item is "current" when the page is at or under its link.
+const path = Astro.url.pathname;
+const isCurrent = (url: string) => url.startsWith("/") && url !== "/" && (path === url || path.startsWith(url));
+const menu = SITE.menu.filter((m) => m.label && m.url);
+const logo = SITE.logo;
+const showImage = logo.image && logo.mode !== "text";
+// Dark pages use the white artwork, light pages the dark one (or the white one inverted when none is uploaded).
+const logoDark = assetUrl(logo.image);
+const logoLight = logo.imageLight ? assetUrl(logo.imageLight) : logoDark;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={desc} />
+  {noindex && <meta name="robots" content="noindex" />}
+  {turnstileKey && <meta name="turnstile-site-key" content={turnstileKey} />}
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href={SITE.favicon || "/favicon.svg"} />
+  <link rel="apple-touch-icon" href={TOUCH_ICON} />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  <meta name="author" content={author} />
+  <meta name="date" content={date} />
+  <meta property="og:type" content={article ? "article" : "website"} />
+  <meta property="og:site_name" content={SITE.name} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={desc} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:secure_url" content={ogImage} />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content={String(OG_W)} />
+  <meta property="og:image:height" content={String(OG_H)} />
+  <meta property="og:image:alt" content={ogImageAlt} />
+  <meta property="og:logo" content={logoPng} />
+  {article && <meta property="article:modified_time" content={date} />}
+  {article && <meta property="article:author" content={author} />}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={fullTitle} />
+  <meta name="twitter:description" content={desc} />
+  <meta name="twitter:image" content={ogImage} />
+  <meta name="twitter:image:alt" content={ogImageAlt} />
+  {ld.map((j) => <script type="application/ld+json" set:html={j} />)}
+</head>
+<body>
+  <a class="vh skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="hrow">
+        <nav class="nav" aria-label="Main">
+          {showImage
+            ? <a href="/" class="wordmark is-logo" aria-label={`${SITE.name}, home`} aria-current={path === "/" ? "page" : undefined} style={`--logo-h:${logo.height}px`}>
+                <img class:list={["logo-img", "logo-light", !logo.imageLight && "invert-light"]} src={logoLight} alt="" />
+                <img class="logo-img logo-dark" src={logoDark} alt="" />
+              </a>
+            : <a href="/" class="nav-home" aria-label="Home" aria-current={path === "/" ? "page" : undefined}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5v-6h-6v6H4a.5.5 0 0 1-.5-.5z" /></svg>
+              </a>}
+          <span class="nav-sep" aria-hidden="true"></span>
+          {menu.map((m, i) => (
+            <a href={m.url} class="nav-link" aria-current={isCurrent(m.url) ? "page" : undefined}>
+              <span>{m.label}</span>{m.url === "/saved/" && <span data-saved-count></span>}{i < menu.length - 1 && <span aria-hidden="true">,</span>}
+            </a>
+          ))}
+        </nav>
+      </div>
+      {SITE.showTagline && SITE.tagline
+        ? <div class="g hdesc">{taglineH1 ? <h1 class="lede d-6 t-8">{SITE.tagline}</h1> : <p class="lede d-6 t-8">{SITE.tagline}</p>}</div>
+        : taglineH1 && <h1 class="vh">{SITE.name}{SITE.description && `: ${SITE.description}`}</h1>}
+    </div>
+  </header>
+  <main id="main" tabindex="-1"><slot /></main>
+  <footer class="site-footer">
+    <div class="wrap g">
+      <div class="d-6 t-12"><div class="footer-mark">{SITE.name}</div>{SITE.footer.text && <p>{SITE.footer.text}</p>}</div>
+      {SITE.footer.columns.slice(0, 2).map((c) => (
+        <div class="d-3 t-6"><div class="footer-title">{c.title}</div>
+          {c.links.filter((l) => l.label && l.url).map((l, i, arr) => <><a href={l.url}>{l.label}</a>{i < arr.length - 1 && <span aria-hidden="true">, </span>}</>)}
+        </div>
+      ))}
+      <div class="d-12 t-12 foot-legal"><a href="/privacy/">Privacy and cookies</a><span aria-hidden="true">, </span><a href="/terms/">Terms and conditions</a><span aria-hidden="true">, </span><button type="button" class="foot-btn" data-cookie-settings>Cookie settings</button></div>
+    </div>
+  </footer>
+  <BugReport />
+  <CookieConsent />
+  <script type="application/json" id="guide-hours" set:html={JSON.stringify(hoursData).replace(/</g, "\\u003c")} />
+  <script>import "../scripts/site.ts"; import "../scripts/forms.ts";</script>
+</body>
+</html>

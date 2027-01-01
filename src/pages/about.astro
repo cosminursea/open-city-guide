@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import Blocks from "../components/Blocks.astro";
+import { ABOUT, SITE } from "../lib/settings";
+import { OG_ABOUT } from "../lib/og";
+---
+<Base title={ABOUT.title} description={ABOUT.description || undefined} og={OG_ABOUT} ogAlt={`${ABOUT.title}, ${SITE.name}`}>
+  <div class="wrap"><Blocks blocks={ABOUT.blocks} /></div>
+</Base>

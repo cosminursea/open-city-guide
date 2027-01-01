@@ -1,0 +1,125 @@
+---
+import Base from "../../layouts/Base.astro";
+import ShopPhotos from "../../components/ShopPhotos.astro";
+import ShopCard from "../../components/ShopCard.astro";
+import SecHead from "../../components/SecHead.astro";
+import SaveButton from "../../components/SaveButton.astro";
+import OpenStatus from "../../components/OpenStatus.astro";
+import HoursTable from "../../components/HoursTable.astro";
+import MapBlock from "../../components/MapBlock.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import { getAll, getShops } from "../../lib/content";
+import { FEATURES, SITE, LABELS, fill, categoryLabel } from "../../lib/settings";
+import { addressesLink, guideUrl, hoursKnown, openingHoursSpec, shopSlug, shopUrl } from "../../lib/util";
+import { related } from "../../lib/related";
+import { ogShop } from "../../lib/og";
+import { STORE_TYPES, BRAND_STORE, schemaType } from "../../lib/store";
+import { specialHoursSpec } from "../../lib/closures";
+import { shopDate } from "../../lib/meta";
+
+export async function getStaticPaths() {
+  const shops = await getShops();
+  return shops.map((s) => ({
+    params: { city: s.data.city, shop: shopSlug(s) },
+    props: { shop: s },
+  }));
+}
+const { shop } = Astro.props;
+const d = shop.data;
+const { guideById, shops, edits } = await getAll();
+const guide = guideById[d.city];
+const { branches, brand, nearby } = related(shop, shops);
+const inEdits = edits.filter((e) => e.data.items.some((i) => i.shop === shop.id));
+const L = LABELS.shop, city = guide.data.name;
+const feats = d.features.filter((f) => FEATURES[f]);
+const priceHtml = `<span class="vh">${d.price} out of 4</span><span aria-hidden="true">${"€".repeat(d.price)}<span style="color:var(--faint)">${"€".repeat(4 - d.price)}</span></span>`;
+const known = hoursKnown(shop);
+const isBrand = d.storeType === "brandStore";
+const type = STORE_TYPES[d.storeType];
+const abs = (u: string) => new URL(u, SITE.url).toString();
+const special = specialHoursSpec(shop, guide);
+const sameAs = [d.website, d.instagram && `https://www.instagram.com/${d.instagram}/`].filter(Boolean);
+const jsonLd = {
+  "@context": "https://schema.org", "@type": schemaType(shop), "@id": `${abs(shopUrl(shop))}#store`,
+  name: d.name, description: d.description ?? d.lede,
+  address: { "@type": "PostalAddress", streetAddress: d.address, addressLocality: guide.data.name, addressCountry: guide.data.country },
+  geo: { "@type": "GeoCoordinates", latitude: d.lat, longitude: d.lng },
+  url: abs(shopUrl(shop)), sameAs: sameAs.length ? sameAs : undefined,
+  image: abs(ogShop(shop)),
+  priceRange: "€".repeat(d.price),
+  openingHoursSpecification: known ? openingHoursSpec(shop) : undefined,
+  specialOpeningHoursSpecification: special.length ? special : undefined,
+  mainEntityOfPage: abs(shopUrl(shop)),
+};
+---
+<Base title={`${d.name}, ${guide.data.name}`} description={d.lede} og={ogShop(shop)} ogAlt={`${d.name}, ${d.neighbourhood}, ${guide.data.name}`} jsonLd={jsonLd} article updated={shopDate(shop, guide)}>
+  <div class="wrap">
+    <Crumbs items={[{ label: "Guides", url: "/guides/" }, { label: guide.data.name, url: guideUrl(guide.id) }, { label: d.name }]} />
+    <div class="g"><div class="d-8 t-12"><span class="label">{categoryLabel(d.category)}</span><h1 class="h1" style="margin-top:8px">{d.name}</h1>
+      <p class="lede store-sub">{d.neighbourhood}, <a href={guideUrl(guide.id)}>{guide.data.name}</a></p></div></div>
+
+    <ShopPhotos shop={shop} />
+
+    <!-- Desktop: two columns. Below 1024px the columns dissolve into one ordered stack (o1–o9). -->
+    <div class="g store-grid">
+      <div class="store-main d-8 t-12">
+        <div class="block o1"><p class="lede" style="color:var(--fg)">{d.lede}</p>{d.description && d.description.split(/\n\s*\n/).map((para) => para.trim()).filter(Boolean).map((para) => <p class="shop-desc">{para}</p>)}<div style="margin-top:20px"><SaveButton slug={shop.id} name={d.name} big /></div></div>
+        {d.why && <div class="block o5"><h2>{L.why}</h2><p class="note">{d.why}</p></div>}
+        {d.lookFor.length > 0 && <div class="block o6"><h2>{L.lookFor}</h2><div class="things">{d.lookFor.map((f) => <span class="thing">{f}</span>)}</div></div>}
+        {(feats.length > 0 || type || isBrand) && <div class="block o7"><h2>{L.goodToKnow}</h2>
+          <div class="badges">
+            {isBrand && (
+              <div class="badge badge-brand">
+                <a class="badge-main" href={addressesLink({ type: d.storeType })}><div class="badge-name"><svg viewBox="0 0 16 16" aria-hidden="true" set:html={BRAND_STORE.icon} />{BRAND_STORE.eyebrow}</div><div class="badge-desc">{BRAND_STORE.short}</div></a>
+                <details class="bs-info" data-bs-badge>
+                  <summary aria-label={`${BRAND_STORE.eyebrow}: what is this?`}><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v3.6M8 5v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></summary>
+                  <div class="bs-pop" role="note"><b>{BRAND_STORE.title}</b><p>{BRAND_STORE.short}</p><p>{BRAND_STORE.why}</p></div>
+                </details>
+              </div>
+            )}
+            {!isBrand && type && <a class="badge" href={addressesLink({ type: d.storeType })}><div class="badge-name"><svg viewBox="0 0 16 16" aria-hidden="true" set:html={type.icon} />{type.name}</div><div class="badge-desc">{type.desc}</div></a>}
+            {feats.map((f) => (
+            <a class="badge" href={addressesLink({ f })}><div class="badge-name"><svg viewBox="0 0 16 16" aria-hidden="true" set:html={FEATURES[f].icon} />{FEATURES[f].name}</div><div class="badge-desc">{FEATURES[f].desc}</div></a>
+          ))}</div></div>}
+        {d.tip && <div class="block o8"><h2>{L.visit}</h2><p class="note">{d.tip}</p></div>}
+        <div class="block o9"><h2>{fill(L.fromGuide, { city })}</h2><p class="muted" style="max-width:60ch">{guide.data.intro}</p>
+          <div class="btns" style="margin-top:16px"><a class="btn sm" href={guideUrl(guide.id)}>{L.readGuide}</a>{inEdits.map((e) => <a class="btn sm light" href={`/edits/${e.id}/`}>{e.data.title}</a>)}</div></div>
+      </div>
+      <aside class="aside d-4 ds-9 t-12" aria-label="Visit information">
+        <div class="block o2"><h2>{L.hours}</h2>
+          {known ? <>
+            <!-- One table. Wide screens show it open (the summary is hidden there); phones fold it under the live status. -->
+            <div class="status-line only-d"><OpenStatus slug={shop.id} mode="text" /></div>
+            <details class="acc hours-acc" data-hours-acc>
+              <summary><span class="sum-l"><span class="sum-t"><OpenStatus slug={shop.id} mode="text" /></span><span class="small" data-live><template><span data-open={shop.id} data-mode="today"></span>, local time <span data-local-time={d.timezone}></span></template></span></span>
+                <span class="acc-btn">Week<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></summary>
+              <HoursTable shop={shop} />
+            </details>
+            <!-- Holidays, summer breaks and special hours in the coming weeks, filled in by the browser. -->
+            <div class="hours-exc" data-closures={shop.id} hidden></div>
+            <p class="small hours-foot"><span class="only-d" data-live><template>Local time in {guide.data.name}: <span data-local-time={d.timezone}></span>. </template></span>{d.lastVerified && `Checked ${d.lastVerified}.`}</p>
+          </> : <>
+            <HoursTable shop={shop} />
+            {d.lastVerified && <p class="small hours-foot">Checked {d.lastVerified}.</p>}
+          </>}
+        </div>
+        <div class="block o3 where"><h2>{L.where}</h2><p class="addr">{d.address}</p><MapBlock shop={shop} /></div>
+        <div class="block o4"><h2>{L.details}</h2>
+          <div class="info-row"><span>Price</span><span set:html={priceHtml} /></div>
+          {/^https?:\/\//i.test(d.website ?? "") && <div class="info-row"><span>Website</span><a href={d.website} target="_blank" rel="noopener">{d.website.replace(/^https?:\/\//, "")}<span class="vh"> (opens in a new tab)</span></a></div>}
+          {/^[\w.]{1,30}$/.test(d.instagram ?? "") && <div class="info-row"><span>Instagram</span><a href={`https://instagram.com/${d.instagram}`} target="_blank" rel="noopener">@{d.instagram}<span class="vh"> (opens in a new tab)</span></a></div>}
+          <div class="info-row"><span>Neighbourhood</span><span>{d.neighbourhood}</span></div>
+        </div>
+      </aside>
+    </div>
+
+    {branches.length > 0 && (
+      <section class="sec"><SecHead inline title={fill(L.branches, { brand: brand! })}>{branches.length > 4 && <a class="lnk" href={addressesLink({ q: brand!.toLowerCase() })}>{L.showMore}</a>}</SecHead><div class="g">{branches.slice(0, 4).map((x) => <ShopCard shop={x} meta={`${x.data.neighbourhood}, ${guideById[x.data.city].data.name}`} />)}</div></section>
+    )}
+    {nearby.length > 0 && (
+      <section class="sec"><SecHead inline title={fill(L.alsoIn, { city })}><a class="lnk" href={guideUrl(guide.id)}>{L.showAll}</a></SecHead><div class="g">{nearby.map((x) => <ShopCard shop={x} />)}</div></section>
+    )}
+    <nav class="pager" aria-label="Back and top"><a class="btn light" href={guideUrl(guide.id)} data-go-back>‹ {L.goBack}</a><button class="btn light" type="button" data-go-top>{L.goTop} ↑</button></nav>
+  </div>
+  <script>import "../../scripts/shop.ts";</script>
+</Base>

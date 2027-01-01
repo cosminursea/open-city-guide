@@ -1,0 +1,78 @@
+---
+import Base from "../layouts/Base.astro";
+import ShopCard from "../components/ShopCard.astro";
+import ShopRow from "../components/ShopRow.astro";
+import { getAll } from "../lib/content";
+import { CATEGORIES, FEATURES, LABELS, categoryLabel } from "../lib/settings";
+import { DAY_SHORT } from "../data/site";
+import { TYPE_FILTER } from "../lib/store";
+
+const all = await getAll();
+const shops = all.shops;
+const guides = all.guides.filter((g) => all.cityShops(g.id).length);
+const L = LABELS.addresses;
+const usedCats = new Set(shops.flatMap((s) => [s.data.category, ...s.data.categories]));
+const catOpts = [...Object.entries(CATEGORIES).filter(([k]) => usedCats.has(k)), ...[...usedCats].filter((k) => !CATEGORIES[k]).map((k) => [k, categoryLabel(k)])];
+const cityName = Object.fromEntries(guides.map((g) => [g.id, g.data.name]));
+// Only the store types that are in use; a single type needs no filter.
+const usedTypes = new Set(shops.map((s) => s.data.storeType));
+const typeOpts = TYPE_FILTER.filter(([k]) => usedTypes.has(k));
+const groups = [
+  { key: "city", label: "City", opts: guides.map((g) => [g.id, g.data.name]) },
+  ...(typeOpts.length > 1 ? [{ key: "type", label: "Type", opts: typeOpts }] : []),
+  { key: "when", label: "Open", opts: [["now", "Open now"], ...DAY_SHORT.map((d, i) => [String(i), d])] },
+  { key: "cat", label: "Category", opts: catOpts },
+  { key: "f", label: "Features", opts: Object.entries(FEATURES).map(([k, f]) => [k, f.name]) },
+  { key: "price", label: "Price", opts: [["1", "€"], ["2", "€€"], ["3", "€€€"], ["4", "€€€€"]] },
+];
+const sorts = [["rec", "Editors' order"], ["open", "Open first"], ["az", "A to Z"], ["city", "By city"]];
+---
+<Base title={L.title} description={L.intro || undefined}>
+  <div class="wrap"><div class="g">
+    <aside class="side d-3 t-12" aria-label="Search and filters">
+      <label for="q" class="vh">Search addresses</label>
+      <div class="sbox"><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="q" class="side-search" type="search" placeholder="Search" autocomplete="off" /></div>
+      <div class="side-groups" id="side-groups" role="region" aria-label="Filters">
+        <div class="sheet-head"><p class="h3">Filters</p><button class="link-btn" type="button" data-close-sheet>Close</button></div>
+        {groups.map((g) => (
+          <div class="fgroup" role="group" aria-labelledby={`fg-${g.key}`}><p class="fgroup-t" id={`fg-${g.key}`}>{g.label}</p><div class="fopts">
+            {g.opts.map(([v, l]) => <button type="button" class="pill" data-sg={g.key} data-sv={v} aria-pressed="false">{l}<small></small></button>)}
+          </div></div>
+        ))}
+        <div class="fgroup only-m-sort" role="group" aria-labelledby="fg-sort"><p class="fgroup-t" id="fg-sort">Sort</p><div class="fopts">{sorts.map(([v, l]) => <button type="button" class="pill" data-sort={v} aria-pressed="false">{l}</button>)}</div></div>
+        <div class="sheet-foot"><button class="btn light" type="button" data-clear>Clear all</button><button class="btn" type="button" data-close-sheet id="sheet-show">Show results</button></div>
+      </div>
+      <div class="side-foot"><button class="link-btn" type="button" data-clear>Clear all filters</button></div>
+    </aside>
+    <section class="d-9 t-12" aria-labelledby="addr-t">
+      <div class="res-head">
+        <div><h1 class="h1" id="addr-t">{L.title}</h1><p class="lede" style="margin-top:10px">{L.intro} <span id="rcount" class="muted" role="status" aria-live="polite"></span></p></div>
+        <div class="res-tools">
+          <button class="btn light res-filter" id="mfilters" type="button" aria-controls="side-groups" aria-expanded="false">Filters</button>
+          <label for="sort" class="vh">Sort</label>
+          <select class="select" id="sort">{sorts.map(([v, l]) => <option value={v}>{l}</option>)}</select>
+          <div class="seg" role="group" aria-label="Layout"><button type="button" data-view="grid" aria-pressed="true">Grid</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
+        </div>
+      </div>
+      <div class="active" id="active" role="group" aria-label="Active filters"></div>
+      <div id="results" class="results sub9">
+        {shops.map((s, rank) => (
+          <div class="res m-6 t-4 d-3" data-slug={s.id} data-name={s.data.name} data-city={s.data.city} data-type={s.data.storeType} data-cats={s.data.categories.join(",")}
+            data-features={s.data.features.join(",")} data-price={s.data.price} data-order={rank}
+            data-text={[s.data.name, cityName[s.data.city], s.data.neighbourhood, s.data.lookFor.join(" "), s.data.categories.map((c) => categoryLabel(c)).join(" "), s.data.features.map((f) => FEATURES[f]?.name).join(" "), s.data.storeType === "brandStore" ? "brand store" : ""].join(" ").toLowerCase()}>
+            <div class="res-card"><ShopCard shop={s} cols="" eager={rank < 4} /></div>
+            <div class="res-row"><ShopRow shop={s} cityName={cityName[s.data.city]} /></div>
+          </div>
+        ))}
+      </div>
+      <div class="empty is-hidden" id="empty">{L.empty}<br /><button class="btn" type="button" data-clear>Clear all filters</button></div>
+    </section>
+  </div></div>
+  <div class="scrim" data-close-sheet hidden></div>
+  <script type="application/json" id="guide-cities" set:html={JSON.stringify(cityName).replace(/</g, "\\u003c")} />
+  <script>import "../scripts/addresses.ts";</script>
+</Base>
+<style is:global>
+  .only-m-sort{display:none}
+  @media (max-width:1023px){.only-m-sort{display:block}}
+</style>

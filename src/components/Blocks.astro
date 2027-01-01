@@ -1,0 +1,250 @@
+---
+// Renders the page sections chosen in the editor (Home page and About page).
+// Every field has a fallback, and unknown or incomplete blocks are skipped rather than breaking the page.
+import { md } from "../lib/markdown";
+import Ph from "./Ph.astro";
+import ShopCard from "./ShopCard.astro";
+import GuideCard from "./GuideCard.astro";
+import SecHead from "./SecHead.astro";
+import FunCard from "./FunCard.astro";
+import ArticleCard from "./ArticleCard.astro";
+import Carousel from "./Carousel.astro";
+import Features from "./Features.astro";
+import { getAll } from "../lib/content";
+import { ABOUT, FORMS } from "../lib/settings";
+import { addrN, addressesLink, cityHue, guideUrl, hoursKnown, shopUrl } from "../lib/util";
+
+interface Props { blocks: Record<string, any>[] }
+const { blocks } = Astro.props;
+const { guides, shops, edits, shopById, guideById, cityShops, listedGuides, rankOf } = await getAll();
+const str = (v: unknown, d = "") => (typeof v === "string" && v.trim() ? v : d);
+const num = (v: unknown, d: number) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d);
+const guideName = (id: string) => guideById[id]?.data.name ?? id;
+
+// Some blocks can only appear once per page (they carry interactive pieces with fixed ids).
+const seen = new Set<string>();
+const list = blocks.filter((b) => {
+  if (!b || typeof b.type !== "string") return false;
+  if (["search", "forms"].includes(b.type)) { if (seen.has(b.type)) return false; seen.add(b.type); }
+  return true;
+});
+const firstIsSearch = list[0]?.type === "search";
+---
+{list.map((b, i) => {
+  const cls = i === 0 && firstIsSearch ? "" : "sec";
+
+  if (b.type === "search") {
+    // Busiest cities first; a few show, the rest open with "All cities" or when the search box is focused.
+    const quick = listedGuides.map((g) => ({ g, n: cityShops(g.id).length })).filter((c) => c.n).sort((a, b) => b.n - a.n || a.g.data.order - b.g.data.order);
+    const hint = str(b.hint);
+    // Open now is only known in the browser; the page itself says how big the guide is, and the
+    // script swaps that for the live count. Shops with unconfirmed hours are left out of both counts.
+    const listedShops = quick.flatMap(({ g }) => cityShops(g.id));
+    const known = listedShops.filter(hoursKnown).length;
+    return (
+    <section class={cls} aria-label="Search"><div class="g"><div class="d-8 t-12">
+      <form class="search" id="hero-form" role="search" autocomplete="off" action="/addresses/">
+        <label for="hq" class="vh">{str(b.placeholder, "Search")}{hint && `. ${hint}`}</label>
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input id="hq" name="q" type="search" placeholder={str(b.placeholder, "Where to?")} aria-controls="suggest" enterkeyhint="search" />
+        <div class="suggest" id="suggest" role="group" aria-label="Suggestions"></div>
+        <p class="vh" id="suggest-status" role="status" aria-live="polite"></p>
+      </form>
+      {hint && <p class="search-hint small">{hint}</p>}
+      {b.showCities !== false && quick.length > 0 && <div class="quick" id="quick">
+        {quick.map(({ g, n }) => <a class="pill" href={guideUrl(g.id)}>{g.data.name}<small>{n}</small></a>)}
+        <button type="button" class="pill quick-more" data-quick-more aria-expanded="false" aria-controls="quick">All {quick.length} cities</button>
+      </div>}
+      {b.showOpenNow !== false && <div class="live small"><span class="sdot open" data-live hidden></span><span data-live-open data-total={known} data-text={str(b.openNowText, "addresses are open right now, local time.")}>{addrN(listedShops.length)} in {quick.length} {quick.length === 1 ? "city" : "cities"}.</span></div>}
+    </div></div></section>
+    );
+  }
+
+  if (b.type === "featuredGuide") {
+    const g = guideById[str(b.city)] ?? guides[0]; if (!g) return null;
+    return (
+      <section class={cls}>
+        <a href={guideUrl(g.id)} aria-label={g.data.name}><Ph caption={`${g.data.name}, guide cover`} ratio="r-wide" hue={cityHue(g.data.name)} src={g.data.cover} credit={g.data.coverCredit} eager={i < 2} art={g.id} /></a>
+        <div class="g lead-text">
+          <div class="d-6 t-12">{str(b.label) && <span class="label">{b.label}</span>}<h2 class="display" style="margin-top:8px">{g.data.name}</h2></div>
+          <div class="d-6 t-12"><p class="lede">{str(b.text, g.data.intro)}</p>
+            <div class="btns" style="margin-top:20px"><a class="btn" href={guideUrl(g.id)}>{str(b.buttonLabel, "Read the guide")}</a>
+              {str(b.linkLabel) && <a class="lnk" href={addressesLink({ city: g.id })}>{b.linkLabel} ({addrN(cityShops(g.id).length)})</a>}</div></div>
+        </div>
+      </section>
+    );
+  }
+
+  if (b.type === "guides") {
+    const limit = num(b.limit, 8);
+    return (
+      <section class={cls}>
+        <SecHead title={str(b.title, "Guides")} sub={str(b.text)}>{str(b.linkLabel) && <a class="lnk" href="/guides/">{b.linkLabel}</a>}</SecHead>
+        <Carousel label={str(b.title, "Guides")} d={4}>{listedGuides.slice(0, limit).map((g) => <GuideCard guide={g} count={cityShops(g.id).length} cols="cr-item" />)}</Carousel>
+      </section>
+    );
+  }
+
+  if (b.type === "features") return (
+    <section class={cls}><SecHead title={str(b.title, "How it works")} sub={str(b.text)} />
+      <Features items={Array.isArray(b.items) ? b.items : []} shop={str(b.shop) || undefined} label={str(b.title, "How it works")} /></section>
+  );
+
+  if (b.type === "shops") {
+    const picked = (Array.isArray(b.shops) ? b.shops : []).map((id: string) => shopById[id]).filter(Boolean);
+    const items = picked.length ? picked : shops.slice(0, 8);
+    return (
+      <section class={cls}>
+        <SecHead title={str(b.title, "Addresses")} sub={str(b.text)}>{str(b.linkLabel) && <a class="lnk" href={str(b.linkUrl, "/addresses/")}>{b.linkLabel}</a>}</SecHead>
+        <Carousel label={str(b.title, "Addresses")} d={4}>{items.map((s: any) => <ShopCard shop={s} cols="cr-item" />)}</Carousel>
+      </section>
+    );
+  }
+
+  if (b.type === "bringHome") {
+    // Hand-picked items win. Otherwise one item per city, taken from the shops that rank highest in the Editors' order.
+    const manual = (Array.isArray(b.items) ? b.items : []).filter((x: any) => x && str(x.item) && shopById[x.shop]).map((x: any) => ({ ...x, city: guideName(shopById[x.shop].data.city) }));
+    const auto = guides.flatMap((g) => {
+      const best = g.data.bringHome.filter((x) => shopById[x.shop]).sort((p, q) => rankOf[p.shop] - rankOf[q.shop])[0];
+      return best ? [{ ...best, city: g.data.name }] : [];
+    }).sort((p, q) => rankOf[p.shop] - rankOf[q.shop]).slice(0, num(b.limit, 4));
+    const items = manual.length ? manual : auto;
+    if (!items.length) return null;
+    return (
+      <section class={cls}><SecHead title={str(b.title, "Bring home")} sub={str(b.text)} />
+        <div class="g">{items.map((x) => { const s = shopById[x.shop]; return (
+          <a class="m-6 t-3 d-3" href={shopUrl(s)}><Ph caption={x.item} ratio="r-sq" hue={s.data.placeholderHue} src={x.photo} credit={x.photoCredit} alt="" /><div class="buy-t">{x.item}</div><div class="small">{s.data.name}, {x.city}</div></a>
+        ); })}</div></section>
+    );
+  }
+
+  if (b.type === "articles") {
+    // Hand-picked articles win, in the order chosen; otherwise every article.
+    const ids: string[] = Array.isArray(b.items) ? b.items : [];
+    const picked = ids.map((id) => edits.find((e) => e.id === id)).filter(Boolean) as typeof edits;
+    const items = picked.length ? picked : edits;
+    if (!items.length) return null;
+    return (
+      <section class={cls}><SecHead title={str(b.title, "Reading")} sub={str(b.text)}>{str(b.linkLabel) && <a class="lnk" href="/articles/">{b.linkLabel}</a>}</SecHead>
+        <Carousel label={str(b.title, "Reading")} d={2}>{items.map((e) => <ArticleCard edit={e} shop={shopById[e.data.items[0].shop]} cols="cr-item" />)}</Carousel></section>
+    );
+  }
+
+  if (b.type === "panels") {
+    const panels = (Array.isArray(b.panels) ? b.panels : []).filter((p: any) => p && (str(p.title) || str(p.text))).slice(0, 2);
+    if (!panels.length) return null;
+    return (
+      <section class={cls}><div class="g">{panels.map((p: any) => p.kind === "newsletter" ? (
+        <div class={panels.length === 1 ? "d-12 t-12" : "d-6 t-12"}>
+          <FunCard id={`nl${i}`} kicker="Monthly letter" title={str(p.title, "The dispatch")} text={str(p.text)} stamp="THE DISPATCH · ONCE A MONTH · THE DISPATCH · ONCE A MONTH ·" wide={panels.length === 1}>
+            <form class="inline-form news-form" name="newsletter" method="POST" action="/api/form" data-guide-form data-success={FORMS.newsletter.success}>
+              <input type="hidden" name="form" value="newsletter" />
+              <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+              <label class="vh" for={`nl-${i}`}>Email</label><input id={`nl-${i}`} name="email" type="email" autocomplete="email" required placeholder="you@email.com" /><button class="btn" type="submit">{str(p.buttonLabel, "Subscribe")}</button>
+            </form>
+            <p class="form-note news-note" role="status" aria-live="polite">One email a month. No spam, leave any time.</p>
+          </FunCard>
+        </div>
+      ) : (
+        <div class={panels.length === 1 ? "d-12 t-12" : "d-6 t-12"}><div class="panel">
+          {str(p.title) && <h2 class="h3">{p.title}</h2>}{str(p.text) && <p>{p.text}</p>}
+          {str(p.buttonLabel) && <a class="btn sm light" href={str(p.buttonUrl, "/")}>{p.buttonLabel}</a>}
+        </div></div>
+      ))}</div></section>
+    );
+  }
+
+  if (b.type === "intro") return (
+    <section class={i === 0 ? "" : "sec"}><div class="g"><div class="d-8 t-12">
+      {str(b.title) && (i === 0 ? <h1 class="h1">{b.title}</h1> : <h2 class="h1">{b.title}</h2>)}
+      {str(b.text) && <p class="lede" style="margin-top:16px">{b.text}</p>}
+    </div></div></section>
+  );
+
+  if (b.type === "steps") {
+    const items = (Array.isArray(b.items) ? b.items : []).filter((x: any) => x && (str(x.title) || str(x.text)));
+    if (!items.length) return null;
+    const span = items.length >= 4 ? "d-3 t-6" : items.length === 3 ? "d-4 t-4" : "d-6 t-6";
+    return (
+      <section class={cls}>{str(b.title) && <SecHead title={b.title} />}
+        <div class="g">{items.map((x: any, k: number) => <div class={`principle ${span}`}><span class="pnum">{String(k + 1).padStart(2, "0")}</span><h3 class="h3">{str(x.title)}</h3><p>{str(x.text)}</p></div>)}</div>
+      </section>
+    );
+  }
+
+  if (b.type === "columns") {
+    const cols = (Array.isArray(b.columns) ? b.columns : []).filter((c: any) => c && (str(c.title) || str(c.text))).slice(0, 3);
+    if (!cols.length) return null;
+    const span = cols.length === 1 ? "d-8 t-12" : cols.length === 2 ? "d-6 t-12" : "d-4 t-12";
+    return (
+      <section class={cls}><div class="g">{cols.map((c: any) => (
+        <div class={span}>{str(c.title) && <h2 class="h2">{c.title}</h2>}{str(c.text) && <p class="lede" style="margin-top:12px">{c.text}</p>}
+          {c.showLog && ABOUT.log.length > 0 && <ul class="log" style="margin-top:20px">{ABOUT.log.map((l) => (
+            <li><time>{l.date}</time><span>{guideById[l.city] ? <a href={guideUrl(l.city)}><b style="font-weight:500">{guideName(l.city)}</b></a> : <b style="font-weight:500">{l.city}</b>}. {l.text}</span></li>
+          ))}</ul>}
+        </div>
+      ))}</div></section>
+    );
+  }
+
+  if (b.type === "forms") {
+    const sg = b.suggest ?? {}, jn = b.join ?? {};
+    const showS = sg.show !== false, showJ = !!b.join && jn.show !== false;
+    if (!showS && !showJ) return null;
+    const both = showS && showJ;
+    return (
+      <section class={cls}><div class="g">
+        {showS && (
+          <div class={both ? "d-6 t-12" : "d-12 t-12"} id="suggest">
+            <FunCard id="suggest" kicker="Insider tip" title={str(sg.title, "Suggest an address")} text={str(sg.text)} stamp="KNOW A SHOP? · TELL US · KNOW A SHOP? · TELL US ·" tone="warm" wide={!both}>
+              <form name="suggest" method="POST" action="/api/form" data-guide-form data-success={FORMS.suggest.success}>
+                <input type="hidden" name="form" value="suggest" />
+                <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+                <div class="form-row"><label for="s-name">Shop name and city (required)</label><input id="s-name" name="shop" required placeholder="e.g. The Corner Bookshop, Paris" /></div>
+                <div class="form-row"><label for="s-why">Why it deserves a place (optional, up to 3000 characters)</label><textarea id="s-why" name="why" rows="4" maxlength="3000"></textarea></div>
+                <div class="form-row"><label for="s-email">Your email (optional)</label><input id="s-email" name="email" type="email" autocomplete="email" /></div>
+                <button class="btn" type="submit">{str(sg.buttonLabel, "Send")}</button>
+                <p class="form-note" role="status" aria-live="polite"></p>
+              </form>
+            </FunCard>
+          </div>
+        )}
+        {showJ && (
+          <div class={both ? "d-6 t-12" : "d-12 t-12"} id="join"><div class="panel"><h2 class="h3">{str(jn.title, "Join a city desk")}</h2>{str(jn.text) && <p>{jn.text}</p>}
+            <form name="desk" method="POST" action="/api/form" data-guide-form data-success={FORMS.desk.success}>
+              <input type="hidden" name="form" value="desk" />
+              <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+              <div class="form-row"><label for="d-name">Name (required)</label><input id="d-name" name="name" autocomplete="name" required /></div>
+              <div class="form-row"><label for="d-city">City and what you do (required)</label><input id="d-city" name="city" required /></div>
+              <div class="form-row"><label for="d-email">Email (required)</label><input id="d-email" name="email" type="email" autocomplete="email" required /></div>
+              <button class="btn sm light" type="submit">{str(jn.buttonLabel, "Get in touch")}</button>
+              <p class="form-note" role="status" aria-live="polite"></p>
+            </form></div></div>
+        )}
+      </div></section>
+    );
+  }
+
+  if (b.type === "text") {
+    if (!str(b.title) && !str(b.body)) return null;
+    return (
+      <section class={cls}><div class="g"><div class="d-10 t-12">
+        {str(b.title) && <h2 class="h2" style="margin-bottom:16px">{b.title}</h2>}
+        {str(b.body) && <div class="prose wide" set:html={md(b.body)} />}
+      </div></div></section>
+    );
+  }
+
+  if (b.type === "image") {
+    if (!str(b.image) && !str(b.caption)) return null;
+    const ratio = ({ wide: "r-wide", landscape: "r-land", square: "r-sq", portrait: "r-port" } as Record<string, string>)[str(b.ratio, "wide")] ?? "r-wide";
+    return (
+      <section class={cls}><figure class="figure" style="margin:0">
+        <Ph caption={str(b.caption, "Image")} ratio={ratio} src={str(b.image) || null} credit={str(b.credit) || null} alt={str(b.alt, str(b.caption))} />
+        {str(b.caption) && <figcaption class="small">{b.caption}</figcaption>}
+      </figure></section>
+    );
+  }
+
+  return null;
+})}

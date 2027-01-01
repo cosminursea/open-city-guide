@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Editor</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <!-- The editor's look: the site's type, colours and pill buttons. See the notes at the top of studio.css. -->
+  <link rel="stylesheet" href="studio.css" />
+  <script>
+    // Decap's class names are generated (css-1x2y3z-AppHeader-button...). Copy the readable part
+    // into data-ui="AppHeader button ..." so studio.css can target it and survive Decap updates.
+    (function () {
+      function tag(el) {
+        var names = [];
+        for (var i = 0; i < el.classList.length; i++) {
+          var c = el.classList[i];
+          if (c.indexOf("css-") === 0) names = names.concat(c.split("-").slice(2));
+        }
+        var ui = names.join(" ");
+        if (ui && el.getAttribute("data-ui") !== ui) el.setAttribute("data-ui", ui);
+      }
+      function walk(node) {
+        if (node.nodeType !== 1) return;
+        tag(node);
+        var all = node.querySelectorAll("[class]");
+        for (var i = 0; i < all.length; i++) tag(all[i]);
+      }
+      new MutationObserver(function (records) {
+        for (var i = 0; i < records.length; i++) {
+          var r = records[i];
+          if (r.type === "attributes") tag(r.target);
+          else for (var j = 0; j < r.addedNodes.length; j++) walk(r.addedNodes[j]);
+        }
+      }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+    })();
+  </script>
+</head>
+<body>
+  <!-- Decap CMS: edits the JSON files in src/content and saves them to GitHub. Settings are in config.yml. -->
+  <!-- Pinned to one exact version and checked against its fingerprint: if the file on the CDN ever differs, the browser refuses to run it.
+       To update: npm pack decap-cms@<version>, then recompute the sha384 of dist/decap-cms.js. -->
+  <script src="https://unpkg.com/decap-cms@3.16.3/dist/decap-cms.js" integrity="sha384-A/Gdn928CNLufmnGWGs9RM4Q9o8bSNLeJERqBFrBjwzL7FRpoLT3MPF8Tl0+Wd2p" crossorigin="anonymous"></script>
+  <script>
+    // The preview pane on the right of every entry, in the site's type.
+    CMS.registerPreviewStyle(new URL("preview.css", location.href).href);
+  </script>
+  <!-- "Sharing and search" at the top of the preview pane -->
+  <script src="share.js"></script>
+  <!-- Media library: several files at once, drag and drop, automatic compression -->
+  <script src="uploads.js"></script>
+  <!-- Live deploy status (bottom left): is the latest change live on the site yet? -->
+  <script src="deploy-status.js"></script>
+  <!-- Security (bottom right): passkeys, authenticator app and backup codes for the second sign-in step -->
+  <script src="security.js"></script>
+  <!-- Shop web addresses: checked on save, and the old address kept so it redirects to the new one -->
+  <script src="slugs.js"></script>
+  <!-- Saved photos in image fields: loaded from the repo, since the site does not serve the originals -->
+  <script src="photos.js"></script>
+  <!-- A shop's photos: paste an Instagram link per row, set the cover, drag to reorder -->
+  <script src="instagram-photos.js"></script>
+</body>
+</html>

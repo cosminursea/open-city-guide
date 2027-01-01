@@ -1,0 +1,14 @@
+---
+import Base from "../layouts/Base.astro";
+import ArticleCard from "../components/ArticleCard.astro";
+import { getAll } from "../lib/content";
+import { LABELS } from "../lib/settings";
+const { edits, shopById } = await getAll();
+const L = LABELS.articles;
+---
+<Base title={L.title} description={L.intro || undefined}>
+  <div class="wrap">
+    <div class="g"><div class="d-8 t-12"><h1 class="h1">{L.title}</h1>{L.intro && <p class="lede" style="margin-top:12px">{L.intro}</p>}</div></div>
+    <div class="g" style="margin-top:40px">{edits.map((e) => <ArticleCard heading="h2" edit={e} shop={shopById[e.data.items[0].shop]} />)}</div>
+  </div>
+</Base>

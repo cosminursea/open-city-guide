@@ -1,0 +1,45 @@
+---
+// Photo frame. Shows the image when `src` is set, a captioned placeholder otherwise.
+// `credit` adds a small frosted badge in the bottom-right corner (hidden on tiny thumbnails).
+// Photos in src/assets/images/ are resized at build time and served as WebP, which every browser
+// in use reads. Not AVIF as well: it takes seconds a file to make, and with four photos a shop the
+// build outgrew Cloudflare Pages' 20 minutes (and its 20,000 files).
+// `eager` is for the page's main photo: loaded straight away, at high priority.
+// `sizes` says how wide the frame is on screen; each ratio has a default that fits its usual grid.
+import { Image } from "astro:assets";
+import { localImage } from "../lib/images";
+import { landmarkPaths } from "../lib/landmarks";
+interface Props { caption: string; ratio?: string; hue?: number; src?: string | null; class?: string; alt?: string; eager?: boolean; credit?: string | null; sizes?: string; art?: string }
+const { caption, ratio = "r-port", hue = 30, src = null, class: cls = "", alt, eager = false, credit = null, sizes, art } = Astro.props;
+// City guides without a photo show that city's line-drawn landmark instead of the grey placeholder.
+const lines = art ? landmarkPaths(art) : null;
+const by = credit?.trim();
+const SIZES: Record<string, string> = {
+  "r-wide": "(min-width:1280px) 1216px, 100vw",
+  "r-port": "(min-width:1024px) 25vw, (min-width:768px) 33vw, 50vw",
+  "r-sq": "(min-width:768px) 25vw, 50vw",
+  "r-land": "(min-width:768px) 50vw, 100vw",
+  "r-43": "(min-width:1024px) 33vw, 50vw",
+};
+const img = localImage(src);
+const widths = img ? [480, 800, 1200, 1600].filter((w) => w < img.width).concat(Math.min(img.width, 2400)) : [];
+const load = eager ? { loading: "eager" as const, fetchpriority: "high" as const } : { loading: "lazy" as const };
+---
+{src ? (
+  <div class={`ph has-img ${ratio} ${cls}`} style={`--h:${hue}`}>
+    {img
+      ? <Image src={img} format="webp" widths={widths} width={Math.min(img.width, 1600)} sizes={sizes ?? SIZES[ratio] ?? "100vw"} alt={alt ?? caption} decoding="async" {...load} />
+      : <img src={src} alt={alt ?? caption} decoding="async" {...load} />}
+    {by && (
+      <span class="ph-credit" title={`Photo: ${by}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5h6l1.5 2.25H20a1.5 1.5 0 0 1 1.5 1.5v10.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5V8.25a1.5 1.5 0 0 1 1.5-1.5h3.5z"/><circle cx="12" cy="13" r="3.75"/></svg>
+        <span class="ph-credit-t"><span class="vh">Photo: </span>{by}</span>
+      </span>
+    )}
+  </div>
+) : (
+  <div class={`ph ${lines ? "has-art " : ""}${ratio} ${cls}`} style={`--h:${hue}`} {...(alt === "" ? { "aria-hidden": "true" } : { role: "img", "aria-label": `Photo placeholder: ${caption}` })}>
+    {lines && <svg class="ph-art" viewBox="0 0 240 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">{lines.map((l) => <path d={l.d} class={l.fine ? "f" : undefined} />)}</svg>}
+    <span class="ph-cap">{caption}</span>
+  </div>
+)}

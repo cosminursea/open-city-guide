@@ -1,0 +1,45 @@
+{
+  "name": "Lantern",
+  "published": true,
+  "city": "copenhagen",
+  "neighbourhood": "Nørrebro",
+  "category": "lifestyle",
+  "categories": [
+    "lifestyle",
+    "design"
+  ],
+  "price": 2,
+  "address": "1 Example Street, Copenhagen",
+  "lat": 55.6893,
+  "lng": 12.5533,
+  "timezone": "Europe/Copenhagen",
+  "hours": {
+    "mon": "11:00-18:00",
+    "tue": "11:00-18:00",
+    "wed": "11:00-18:00",
+    "thu": "11:00-18:00",
+    "fri": "11:00-18:00",
+    "sat": "10:00-16:00",
+    "sun": "11:00-15:00"
+  },
+  "lede": "Lamps, candles and very little else, in a former grocer's.",
+  "description": "A sample lifestyle shop. Two shops that share a first name, or a website, are linked as branches on their pages.",
+  "why": "We included it because it does one thing and does it well.",
+  "lookFor": [
+    "Paper lamps",
+    "Beeswax candles"
+  ],
+  "features": [
+    "independent",
+    "conscious"
+  ],
+  "tip": null,
+  "website": "https://lantern.example",
+  "instagram": "",
+  "photos": [
+    {
+      "image": "/images/uploads/sample-lantern.jpg"
+    }
+  ],
+  "placeholderHue": 48
+}

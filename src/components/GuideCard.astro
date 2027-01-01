@@ -1,0 +1,12 @@
+---
+import Ph from "./Ph.astro";
+import { addrN, cityHue, guideUrl, type Guide } from "../lib/util";
+interface Props { guide: Guide; count: number; cols?: string; country?: boolean }
+const { guide, count, cols = "m-6 t-4 d-3", country = false } = Astro.props;
+---
+<a class={`guide-card ${cols}`} href={guideUrl(guide.id)}>
+  <Ph caption={`${guide.data.name}, guide cover`} ratio="r-port" hue={cityHue(guide.data.name)} src={guide.data.cover} credit={guide.data.coverCredit} alt="" art={guide.id} />
+  <h3 class="h3">{guide.data.name}{country && <span class="gc-country">, {guide.data.country}</span>}</h3>
+  {guide.data.short && <p class="gc-short">{guide.data.short}</p>}
+  <div class="small"><span data-gc-count>{addrN(count)}</span><span data-live><template>, <span data-open-count={guide.id}></span> open now</template></span></div>
+</a>

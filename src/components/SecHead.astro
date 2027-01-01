@@ -1,0 +1,9 @@
+---
+interface Props { title: string; sub?: string; id?: string; inline?: boolean }
+const { title, sub, id, inline = false } = Astro.props;
+const hasLink = Astro.slots.has("default");
+---
+<div class:list={["g sec-head", { inline }]}>
+  <div class="d-6 t-8"><h2 class="h2" id={id}>{title}</h2>{sub && <p class="lede" style="margin-top:10px">{sub}</p>}</div>
+  {hasLink && <div class="d-6 t-4 aside-link"><slot /></div>}
+</div>

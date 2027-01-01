@@ -1,0 +1,41 @@
+{
+  "name": "Lisbon",
+  "published": true,
+  "country": "Portugal",
+  "timezone": "Europe/Lisbon",
+  "order": 3,
+  "updated": "January 2027",
+  "desk": null,
+  "intro": "A sample guide to a city of hills. The five shops below are invented. This guide has no day route, and the section simply does not appear.",
+  "short": "A sample guide on foot, mostly uphill.",
+  "cover": null,
+  "neighbourhoods": [
+    {
+      "name": "Chiado",
+      "line": "Books, tiles and the steepest pavements."
+    },
+    {
+      "name": "Príncipe Real",
+      "line": "Gardens and quiet shops."
+    },
+    {
+      "name": "Alfama",
+      "line": "One shop, worth the climb."
+    }
+  ],
+  "day": null,
+  "bringHome": [
+    {
+      "item": "A single tile",
+      "shop": "azul-e-sal",
+      "photo": "/images/uploads/sample-azul-e-sal.jpg"
+    },
+    {
+      "item": "A block of olive oil soap",
+      "shop": "sabao-and-co",
+      "photo": "/images/uploads/sample-sabao-and-co.jpg"
+    }
+  ],
+  "afterHours": "",
+  "tip": ""
+}

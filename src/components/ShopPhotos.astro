@@ -1,0 +1,58 @@
+---
+// The photos at the top of a shop page, in the order set in the editor (the cover first): two 4:5
+// photos side by side across the full width, one at a time on phones. More than fit scroll sideways
+// (swipe, or drag with a trackpad or mouse), with dots underneath to show where you are; there are no
+// arrows. A photo from an Instagram post shows the Instagram icon and the account bottom left, linking
+// to the post, and the day it was posted bottom right; a photo from another page (the shop's website, a
+// LinkedIn post) shows a globe or LinkedIn icon and the source, linking to that page; a TikTok video shows
+// the TikTok icon and the account, like an Instagram one. A video post shows
+// its cover picture with a play button in the middle that opens the video where it was posted (the
+// site never hosts the video). Older
+// photos keep their photographer credit. Fewer than two photos are padded with placeholders (not on
+// phones, past the first). The dots are drawn by src/scripts/shop.ts.
+import Ph from "./Ph.astro";
+import { MONTH_SHORT } from "../data/site";
+import type { Shop } from "../lib/util";
+interface Props { shop: Shop }
+const { shop } = Astro.props;
+const d = shop.data;
+// "2026-09-14" → "14 Sep 2026"; phones leave out the day ("Sep 2026").
+const monthYear = (iso: string) => `${MONTH_SHORT[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+const SIZES = "(min-width:1280px) 608px, (min-width:768px) 50vw, 100vw";
+const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
+const isLinkedIn = (url: string) => /(^|\.)linkedin\.com$/.test(new URL(url).hostname);
+const isTikTok = (url: string) => /(^|\.)tiktok\.com$/.test(new URL(url).hostname);
+// Where a photo came from, for its tag: the link, the name shown and the kind of icon.
+const from = (p: (typeof d.photos)[number]) =>
+  p.post ? { href: p.post, name: p.username ?? "Instagram", site: "Instagram", icon: "ig" as const }
+  : p.link && isTikTok(p.link) ? { href: p.link, name: p.source ?? "TikTok", site: "TikTok", icon: "tt" as const }
+  : p.link ? { href: p.link, name: p.source ?? host(p.link), site: isLinkedIn(p.link) ? "LinkedIn" : host(p.link), icon: isLinkedIn(p.link) ? "in" as const : "web" as const }
+  : p.username ? { href: null, name: p.username, site: "Instagram", icon: "ig" as const } : null;
+const slides = [...d.photos.map((p) => ({ p, f: from(p) })), ...Array.from({ length: Math.max(0, 2 - d.photos.length) }, () => null)];
+// The small icon on a photo's tag.
+const ICONS = {
+  ig: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" class="dot"/>',
+  in: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10.5V17M8 7.2v.1M11.5 17v-6.5M11.5 13.2c0-1.6 1-2.8 2.5-2.8s2.5 1 2.5 2.8V17"/>',
+  tt: '<path d="M13.5 3.5v11.2a3.3 3.3 0 1 1-3.3-3.3M13.5 3.5c.4 2.6 2.4 4.6 5 4.9"/>',
+  web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>',
+};
+---
+<div class="ig" data-ig>
+  <div class="ig-track" data-ig-track tabindex={slides.length > 2 ? 0 : undefined} role={slides.length > 2 ? "region" : undefined} aria-label={slides.length > 2 ? `Photos of ${d.name}` : undefined}>
+    {slides.map((x, i) => x ? (
+      <figure class="ig-slide">
+        <Ph caption={d.name} ratio="r-port" hue={d.placeholderHue} src={x.p.image} alt={`${d.name}, photo ${i + 1} of ${d.photos.length}`} credit={x.f || x.p.date ? null : x.p.credit} sizes={SIZES} eager={i < 2} />
+        {x.p.video && x.f?.href && <a class="ig-play" href={x.f.href} target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z"/></svg><span class="vh">Play the video on {x.f.site} (opens in a new tab)</span></a>}
+        {(x.f || x.p.date) && <div class="ig-tags">
+        {!x.f ? <span /> : x.f.href
+          ? <a class="ig-tag ig-user" href={x.f.href} target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[x.f.icon]} /><span>{x.f.name}</span><span class="vh"> on {x.f.site} (opens in a new tab)</span></a>
+          : <span class="ig-tag ig-user"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[x.f.icon]} /><span><span class="vh">{x.f.site}: </span>{x.f.name}</span></span>}
+        {x.p.date && <span class="ig-date"><time datetime={x.p.date}><span class="ig-day">{Number(x.p.date.slice(8, 10))} </span>{monthYear(x.p.date)}</time></span>}
+        </div>}
+      </figure>
+    ) : (
+      <figure class="ig-slide is-pad"><Ph caption={d.name} ratio="r-port" hue={d.placeholderHue} /></figure>
+    ))}
+  </div>
+  <div class="gallery-dots" data-gallery-dots hidden></div>
+</div>

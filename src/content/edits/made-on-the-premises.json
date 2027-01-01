@@ -1,0 +1,24 @@
+{
+  "published": true,
+  "kicker": "Makers",
+  "title": "Made on the premises",
+  "dek": "A second sample article, about shops where you can watch the work.",
+  "order": 2,
+  "cover": "/images/uploads/sample-havn-studio.jpg",
+  "intro": null,
+  "items": [
+    {
+      "shop": "havn-studio",
+      "note": "Pots from the basement kiln."
+    },
+    {
+      "shop": "casa-do-linho",
+      "note": "Cut downstairs, sewn upstairs."
+    },
+    {
+      "shop": "atelier-nord",
+      "note": "Tailoring in the window."
+    }
+  ],
+  "outro": null
+}

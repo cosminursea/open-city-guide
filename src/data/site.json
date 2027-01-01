@@ -1,0 +1,73 @@
+{
+  "minAddressesToPublish": 5,
+  "analytics": {
+    "provider": "none",
+    "id": ""
+  },
+  "logo": {
+    "mode": "text",
+    "image": "",
+    "imageLight": "",
+    "height": 36
+  },
+  "name": "Open City Guide",
+  "tagline": "A sample guide to shops worth crossing a city for.",
+  "url": "https://example.com",
+  "showTagline": true,
+  "favicon": null,
+  "footer": {
+    "text": "Built with Open City Guide. The shops on this demo are invented.",
+    "columns": [
+      {
+        "title": "Explore",
+        "links": [
+          {
+            "label": "Guides",
+            "url": "/guides/"
+          },
+          {
+            "label": "Addresses",
+            "url": "/addresses/"
+          },
+          {
+            "label": "Saved",
+            "url": "/saved/"
+          },
+          {
+            "label": "About",
+            "url": "/about/"
+          }
+        ]
+      },
+      {
+        "title": "Contribute",
+        "links": [
+          {
+            "label": "Suggest an address",
+            "url": "/about/#suggest"
+          },
+          {
+            "label": "Report a bug",
+            "url": "#report-bug"
+          }
+        ]
+      }
+    ]
+  },
+  "description": "An open-source starter for city guides and shop directories. Every shop here is invented.",
+  "menu": [
+    {
+      "label": "Guides",
+      "url": "/guides/"
+    },
+    {
+      "label": "Addresses",
+      "url": "/addresses/"
+    },
+    {
+      "label": "Saved",
+      "url": "/saved/"
+    }
+  ],
+  "contact": ""
+}

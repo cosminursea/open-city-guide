@@ -1,0 +1,44 @@
+{
+  "name": "Azul e Sal",
+  "published": true,
+  "city": "lisbon",
+  "neighbourhood": "Chiado",
+  "category": "design",
+  "categories": [
+    "design"
+  ],
+  "price": 2,
+  "address": "1 Example Street, Lisbon",
+  "lat": 38.7106,
+  "lng": -9.1421,
+  "timezone": "Europe/Lisbon",
+  "hours": {
+    "mon": "10:00-19:00",
+    "tue": "10:00-19:00",
+    "wed": "10:00-19:00",
+    "thu": "10:00-19:00",
+    "fri": "10:00-19:00",
+    "sat": "10:00-19:00",
+    "sun": null
+  },
+  "lede": "Single tiles sold by the piece from a wall of wooden drawers.",
+  "description": "A sample tile shop. Its photo, like all the pictures in this project, is a drawing made for the template.",
+  "why": "We included it because one good thing fits in a suitcase better than ten souvenirs.",
+  "lookFor": [
+    "Single tiles",
+    "Salt cellars"
+  ],
+  "features": [
+    "independent",
+    "ownlabel"
+  ],
+  "tip": "Ask to see the odd drawer.",
+  "website": "https://azul-e-sal.example",
+  "instagram": "",
+  "photos": [
+    {
+      "image": "/images/uploads/sample-azul-e-sal.jpg"
+    }
+  ],
+  "placeholderHue": 212
+}

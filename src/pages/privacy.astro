@@ -1,0 +1,27 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE } from "../lib/settings";
+// A STARTING POINT, NOT LEGAL ADVICE. Check every line against what your copy of the site really does.
+const analytics = SITE.analytics.provider !== "none" && SITE.analytics.id
+  ? { ga4: "Google Analytics 4 (Google)", plausible: "Plausible Analytics", cloudflare: "Cloudflare Web Analytics", none: "" }[SITE.analytics.provider]
+  : "";
+---
+<Base title="Privacy and cookies" description="What this site stores on your device and how to change it.">
+  <div class="wrap"><div class="g"><div class="d-10 t-12 prose wide" style="display:grid;gap:16px">
+    <h1 class="h1">Privacy and cookies</h1>
+    <p class="lede">We keep this to the minimum. We don't sell data, show ads or build profiles.</p>
+
+    <h2 class="h3" style="margin-top:16px">What is stored on your device</h2>
+    <p><strong>Essential and saved shops (always on).</strong> When you save a shop or switch between list and map, your browser remembers it so it is there next time. Your cookie choice is remembered the same way, for 12 months. This stays in your browser's local storage and is never sent to us. Clearing your site data removes it.</p>
+    <p><strong>Analytics (only if you allow it).</strong> {analytics
+      ? <>We use {analytics} to count visits and see which pages are read, so we can improve the guide. {SITE.analytics.provider === "ga4" && "It may set cookies called _ga and _ga_*, which last up to 2 years, and share anonymous usage data with Google. IP addresses are anonymised and advertising features are off. "}Where the law requires consent, nothing loads until you accept.</>
+      : <>No analytics are running at the moment. If we add them, they will only load after you accept (or, in places where the law allows, unless you opt out), and this page will name the service.</>}</p>
+
+    <h2 class="h3" style="margin-top:16px">Your choices</h2>
+    <p>You can change your mind at any time: <button type="button" class="foot-btn" data-cookie-settings style="text-decoration:underline;text-underline-offset:3px">open cookie settings</button>. We also treat a Global Privacy Control signal from your browser as a refusal of analytics.</p>
+    <p>Depending on where you live (for example under the GDPR, UK GDPR, CCPA/CPRA, Brazil's LGPD, South Africa's POPIA, Australia's Privacy Act or Kenya's Data Protection Act) you may have rights to access, correct or delete your data and to complain to your regulator. To ask us anything, {SITE.contact ? <>write to <a href={`mailto:${SITE.contact}?subject=Privacy`} style="text-decoration:underline;text-underline-offset:3px">{SITE.contact}</a></> : "use the “Report a bug” form in the footer"}.</p>
+
+    <h2 class="h3" style="margin-top:16px">Other things to know</h2>
+    <p>Maps load tiles from a map provider, which sees your IP address as any website you visit would. Links to shops take you to their own sites, which have their own policies. Our hosting provider, Cloudflare, processes requests to deliver the site and uses your country to decide which cookie rules apply; we don't store it. When you fill in one of our forms, Cloudflare Turnstile checks that you are a person, not a bot; it looks at your browser and connection but sets no tracking cookies, and we only receive a yes or no.</p>
+  </div></div></div>
+</Base>

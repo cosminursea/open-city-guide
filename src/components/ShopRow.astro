@@ -1,0 +1,16 @@
+---
+import Ph from "./Ph.astro";
+import SaveButton from "./SaveButton.astro";
+import OpenStatus from "./OpenStatus.astro";
+import { coverSrc, shopUrl, type Shop } from "../lib/util";
+interface Props { shop: Shop; cityName: string }
+const { shop, cityName } = Astro.props;
+const d = shop.data, url = shopUrl(shop);
+---
+<div class="row" data-shop-photo={shop.id}>
+  <a href={url} tabindex="-1" aria-hidden="true"><Ph caption={d.name} ratio="r-sq" hue={d.placeholderHue} src={coverSrc(shop)} sizes="96px" alt="" /></a>
+  <a class="row-name" href={url}>{d.name}</a>
+  <span class="m where">{d.neighbourhood}, {cityName}</span>
+  <span class="st"><OpenStatus slug={shop.id} /><span class="m">, <span data-open={shop.id} data-mode="hours"></span></span></span>
+  <SaveButton slug={shop.id} name={d.name} />
+</div>

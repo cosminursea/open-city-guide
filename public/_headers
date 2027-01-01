@@ -1,0 +1,48 @@
+# Cloudflare Pages response headers.
+# Long cache for hashed assets and photos; HTML always fresh.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/images/*
+  Cache-Control: public, max-age=604800
+
+# Every page. The Content-Security-Policy lets the page load code and data only from this site and the
+# few services it uses (map tiles, the forms' spam check, and analytics once a visitor agrees), and stops it being framed.
+# No inline scripts are allowed: the build writes every script to its own file (astro.config.mjs), so text that slips
+# into a page can never run as code.
+# If you add a new outside service (a video, a font host, a new analytics tool), add its address here.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(), microphone=(), payment=(), usb=(), geolocation=(self)
+  Cross-Origin-Resource-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com https://plausible.io https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://tiles.openfreemap.org https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://plausible.io https://cloudflareinsights.com; worker-src 'self' blob:; manifest-src 'self'; media-src 'self'; object-src 'none'; frame-src https://challenges.cloudflare.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+
+# Share images and the logo are fetched by other sites: link-preview tools (many draw the preview in the
+# browser, from their own address), chat apps and search engines. "same-origin" above would make the
+# browser refuse them there, so these files, and nothing else, may be shown by any site.
+# Share images keep the same address when a shop changes, so they refresh daily. Cloudflare merges rules with
+# the same address into the first one, so /og/* is listed once, here after /*, or "same-origin" would not be removed.
+/og/*
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  Cache-Control: public, max-age=86400
+
+/logo.png
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  Cache-Control: public, max-age=86400
+
+/apple-touch-icon.png
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  Cache-Control: public, max-age=86400
+
+# The editor loads its own code (pinned and checked, see index.html), so it gets its own policy.
+/admin/*
+  ! Content-Security-Policy
+  Content-Security-Policy: script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://unpkg.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache

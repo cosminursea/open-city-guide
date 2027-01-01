@@ -1,0 +1,35 @@
+---
+import Base from "../layouts/Base.astro";
+import Blocks from "../components/Blocks.astro";
+import { getAll } from "../lib/content";
+import { HOME, FEATURES, SITE } from "../lib/settings";
+import { guideUrl, shopUrl, addressesLink } from "../lib/util";
+import { OG_HOME } from "../lib/og";
+import { LOGO_PNG, LOGO_SIZE } from "../lib/logo";
+
+const { shops, guideById, cityShops, listed, listedGuides: guides } = await getAll();
+// Search only offers listed cities (see the publishing threshold in Site settings).
+const listedShops = shops.filter((s) => listed.has(s.data.city));
+
+// A small index for the search box
+const searchIndex = {
+  cities: guides.map((g) => ({ name: g.data.name, url: guideUrl(g.id), n: cityShops(g.id).length })),
+  shops: listedShops.map((s) => ({ name: s.data.name, city: guideById[s.data.city].data.name, url: shopUrl(s) })),
+  features: Object.entries(FEATURES).map(([k, f]) => ({ name: f.name, url: addressesLink({ f: k }) })),
+};
+// The publisher, with a raster logo: search engines and link previews want one of at least 112×112.
+const organization = {
+  "@type": "Organization", "@id": new URL("/#organization", SITE.url).toString(), name: SITE.name, url: new URL("/", SITE.url).toString(),
+  logo: { "@type": "ImageObject", url: new URL(LOGO_PNG, SITE.url).toString(), width: LOGO_SIZE, height: LOGO_SIZE },
+};
+const webSite = {
+  "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: new URL("/", SITE.url).toString(),
+  description: HOME.description || SITE.description || SITE.tagline || undefined, publisher: organization,
+  potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: new URL("/addresses/?q={search_term_string}", SITE.url).toString() }, "query-input": "required name=search_term_string" },
+};
+---
+<Base title={HOME.title || undefined} description={HOME.description || undefined} og={OG_HOME} ogAlt={`${SITE.name}: ${SITE.tagline}`} jsonLd={webSite} taglineH1={!(HOME.blocks[0]?.type === "intro" && HOME.blocks[0]?.title)}>
+  <div class="wrap"><Blocks blocks={HOME.blocks} /></div>
+  <script type="application/json" id="guide-search" set:html={JSON.stringify(searchIndex).replace(/</g, "\\u003c")} />
+  <script>import "../scripts/home.ts";</script>
+</Base>

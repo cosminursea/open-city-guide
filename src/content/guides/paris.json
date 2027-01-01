@@ -1,0 +1,74 @@
+{
+  "name": "Paris",
+  "published": true,
+  "country": "France",
+  "timezone": "Europe/Paris",
+  "order": 1,
+  "updated": "January 2027",
+  "desk": null,
+  "intro": "A sample guide. Use this paragraph to say what kind of shopping city it is, which neighbourhoods to start with and which days to avoid. The five shops below are invented.",
+  "short": "A sample guide with every section filled in.",
+  "cover": null,
+  "neighbourhoods": [
+    {
+      "name": "Le Marais",
+      "line": "Narrow streets, small shops and a lot of linen."
+    },
+    {
+      "name": "Canal Saint-Martin",
+      "line": "Slower, and better on a weekday."
+    },
+    {
+      "name": "Saint-Germain",
+      "line": "For the department store and a long lunch."
+    }
+  ],
+  "day": {
+    "note": "Tuesday to Saturday",
+    "stops": [
+      {
+        "time": "10:30",
+        "shop": "papier-peint",
+        "title": "",
+        "text": "Start before the crowds."
+      },
+      {
+        "time": "12:30",
+        "shop": "",
+        "title": "Lunch",
+        "text": "Something long and unhurried by the canal."
+      },
+      {
+        "time": "14:00",
+        "shop": "corner-books",
+        "title": "",
+        "text": "Just after the lunch closure."
+      },
+      {
+        "time": "15:30",
+        "shop": "atelier-nord",
+        "title": "",
+        "text": "Ask to see the cutting table."
+      }
+    ]
+  },
+  "bringHome": [
+    {
+      "item": "A roll of block-printed paper",
+      "shop": "papier-peint",
+      "photo": "/images/uploads/sample-papier-peint.jpg"
+    },
+    {
+      "item": "A secondhand map",
+      "shop": "corner-books",
+      "photo": "/images/uploads/sample-corner-books.jpg"
+    },
+    {
+      "item": "A cedar soap",
+      "shop": "maison-cedre",
+      "photo": "/images/uploads/sample-maison-cedre.jpg"
+    }
+  ],
+  "afterHours": "Sample text: where to go once the shops have closed.",
+  "tip": "Sample text: what a friend would tell you before you set off."
+}

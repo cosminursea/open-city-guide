@@ -1,0 +1,67 @@
+{
+  "title": "Shops worth crossing a city for",
+  "description": "A sample guide to shops, city by city. Every shop is invented: replace them with your own.",
+  "blocks": [
+    {
+      "type": "search",
+      "placeholder": "Where to?",
+      "hint": "Search a city, a shop, or something to bring home.",
+      "showCities": true,
+      "showOpenNow": true,
+      "openNowText": "addresses are open right now, local time."
+    },
+    {
+      "type": "featuredGuide",
+      "label": "Guide of the month",
+      "city": "paris",
+      "buttonLabel": "Read the guide",
+      "linkLabel": "See all addresses"
+    },
+    {
+      "type": "shops",
+      "title": "Editors' picks",
+      "text": "A hand-picked row. Choose the shops in the editor.",
+      "shops": [
+        "papier-peint",
+        "havn-studio",
+        "azul-e-sal",
+        "corner-books",
+        "lantern",
+        "casa-do-linho"
+      ],
+      "linkLabel": "Every address",
+      "linkUrl": "/addresses/"
+    },
+    {
+      "type": "features",
+      "title": "How it works",
+      "text": "From the first search to the last stop of the day: what the guide does for you.",
+      "items": []
+    },
+    {
+      "type": "guides",
+      "title": "The guides",
+      "text": "Each organised by neighbourhood, with a day route, things worth bringing home and the practical details.",
+      "linkLabel": "All guides",
+      "limit": 8
+    },
+    {
+      "type": "bringHome",
+      "title": "Worth the suitcase space",
+      "text": "Small, good things to bring home, and exactly where to find them.",
+      "limit": 3,
+      "items": []
+    },
+    {
+      "type": "articles",
+      "title": "Reading for the journey",
+      "text": "Short lists that pull shops together by theme.",
+      "items": [],
+      "linkLabel": "Read all"
+    },
+    {
+      "type": "panels",
+      "panels": []
+    }
+  ]
+}

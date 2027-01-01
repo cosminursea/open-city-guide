@@ -1,0 +1,48 @@
+{
+  "name": "Papier Peint",
+  "published": true,
+  "city": "paris",
+  "neighbourhood": "Le Marais",
+  "category": "design",
+  "categories": [
+    "design",
+    "lifestyle"
+  ],
+  "price": 3,
+  "address": "1 Example Street, Paris",
+  "lat": 48.8597,
+  "lng": 2.3622,
+  "timezone": "Europe/Paris",
+  "hours": {
+    "mon": "11:00-19:00",
+    "tue": "11:00-19:00",
+    "wed": "11:00-19:00",
+    "thu": "11:00-19:00",
+    "fri": "11:00-19:00",
+    "sat": "10:30-19:30",
+    "sun": "13:00-18:00"
+  },
+  "lede": "A wallpaper archive turned homeware shop, with rolls still racked floor to ceiling.",
+  "description": "A sample shop that shows how a full entry reads. The description runs for a paragraph or two and covers how the shop began, what the room is like and what is on the shelves.\n\nA blank line starts a second paragraph. Keep to facts you have checked, and leave out prices and opening hours, which have their own fields.",
+  "why": "We included it because it shows every part of a shop page at once. Replace it with a shop you know well, and tell readers why they should cross town for it.",
+  "lookFor": [
+    "Block-printed rolls",
+    "Linen by the metre",
+    "Painted trays"
+  ],
+  "features": [
+    "independent",
+    "ownlabel",
+    "cafe"
+  ],
+  "tip": "The quietest hour is the first one.",
+  "website": "https://papier-peint.example",
+  "instagram": "",
+  "photos": [
+    {
+      "image": "/images/uploads/sample-papier-peint.jpg"
+    }
+  ],
+  "placeholderHue": 18,
+  "lastVerified": "January 2027"
+}

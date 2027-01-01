@@ -1,0 +1,7 @@
+---
+// Live open/closed status, filled in by the browser in the shop's own time zone.
+// mode: "short" (Open / Closed), "text" (Open until 19:30), "today" (Today 10:00–19:30)
+interface Props { slug: string; mode?: "short" | "text" | "today"; dot?: boolean }
+const { slug, mode = "short", dot = true } = Astro.props;
+---
+{dot && <span class="sdot" data-dot={slug}></span>}<span data-open={slug} data-mode={mode}></span>

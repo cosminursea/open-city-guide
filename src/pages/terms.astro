@@ -1,0 +1,99 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE } from "../lib/settings";
+const name = SITE.name;
+// A STARTING POINT, NOT LEGAL ADVICE. Read every section, change what doesn't fit your guide and the country
+// you run it from, and have it checked before you rely on it. Then update the date below.
+const updated = "January 2027";
+// The address set in Site settings → Contact email. Without one, people are sent to the bug form in the footer.
+const contact = (subject: string) => SITE.contact ? `<a href="mailto:${SITE.contact}?subject=${subject}">${SITE.contact}</a>` : "the “Report a bug” form in the footer";
+
+// Each section: [heading, paragraphs]. Kept as data so the page stays easy to edit.
+const sections: [string, string[]][] = [
+  ["1. Who these terms are for", [
+    `These terms apply to everyone who visits or uses ${name} (“the site”, “we”, “us”). By using the site you agree to them. If you do not agree, please do not use it.`,
+  ]],
+  ["2. What the site is", [
+    `${name} is an independent editorial guide to shops. We choose what to include based on our own judgement. Inclusion is not paid for, and it is not a guarantee, endorsement or recommendation that a shop suits you.`,
+    `The site is for personal, non-compapier-peintal use. It is provided for information and inspiration only, and it is not professional, financial, travel or legal advice.`,
+  ]],
+  ["3. Accuracy of information", [
+    `Shops move, close, change their hours and change their stock. We work to keep addresses, opening hours, prices and descriptions right and note when we last checked, but we cannot promise that everything is complete, current or error free. “Open now” indications are estimates calculated from the hours we hold.`,
+    `Please confirm details with the shop before you travel or buy. If you spot a mistake, tell us and we will correct it.`,
+  ]],
+  ["4. Shops and other third parties", [
+    `We are not the seller, agent or representative of any shop in the guide. Any purchase, visit, booking or dealing is between you and that shop, and we are not a party to it and are not responsible for it.`,
+    `The site links to and uses services from other parties, including shop websites, maps, and map tiles from OpenFreeMap and OpenStreetMap contributors. They are outside our control and have their own terms and privacy practices.`,
+    `Shop names, logos and trademarks belong to their owners and appear only to identify the shop.`,
+  ]],
+  ["5. Your use of the site", [
+    `You agree not to: copy, scrape or harvest the site's content in bulk or by automated means; interfere with or overload the site or its security; try to gain access to parts of it that are not public; use it for anything unlawful, deceptive or harmful; or present our content as your own.`,
+    `Ordinary, reasonable use by people and by search engines is welcome.`,
+  ]],
+  ["6. Suggestions and messages you send us", [
+    `If you suggest an address, report a change or write to us, you confirm that what you send is accurate to the best of your knowledge and that you have the right to share it. You give us a free, worldwide, non-exclusive licence to use it, edit it and publish it on the site, without credit or payment, unless you ask us not to use it. Do not send anything confidential, unlawful or that belongs to someone else.`,
+    `We choose what to publish and may decline or remove any suggestion without giving a reason.`,
+  ]],
+  ["7. Our content and intellectual property", [
+    `The text and selection on the site are ours or our licensors' and are protected by copyright and related rights. Photographs are credited to their photographers where known and remain theirs.`,
+    `You may view the site, save pages for yourself and share links to it. You may quote short extracts with a clear credit and a link back. For any other use, including republishing, compapier-peintal use or training datasets, ask us first.`,
+  ]],
+  ["8. Your saved list and your data", [
+    `The saved list is kept in your browser on your device. We do not receive it, and clearing your browser data removes it. How we handle cookies, analytics and other data is explained in our <a href="/privacy/">privacy and cookie policy</a>, which forms part of these terms.`,
+  ]],
+  ["9. Availability and changes to the site", [
+    `We aim to keep the site available, but we do not promise uninterrupted or error-free access. We may change, suspend or withdraw any part of the site, including shops, guides and features, at any time and without notice.`,
+  ]],
+  ["10. Disclaimers", [
+    `To the fullest extent the law allows, the site and everything on it is provided “as is” and “as available”, without warranties of any kind, whether express or implied, including fitness for a particular purpose, accuracy and non-infringement.`,
+  ]],
+  ["11. Limit of our liability", [
+    `To the fullest extent the law allows, we are not liable for any loss or damage arising from your use of, or inability to use, the site or from relying on its content. That includes wasted journeys, closed or changed shops, purchases, and indirect or consequential loss. We are also not liable for the acts, products or services of third parties.`,
+    `Nothing in these terms limits or excludes liability that cannot be limited or excluded by law, such as for death or personal injury caused by negligence, or for fraud, and nothing here takes away rights you have as a consumer under the laws of the country where you live.`,
+  ]],
+  ["12. Changes to these terms", [
+    `We may update these terms from time to time. The date at the top shows when they last changed. If you keep using the site after a change, you accept the updated terms. We will make a clear note on the site when a change is significant.`,
+  ]],
+  ["13. Governing law and disputes", [
+    `These terms and any dispute about the site are governed by the law of the country in which the site is operated, subject to any mandatory consumer protection rules of the country where you live. Please contact us first and we will try to resolve any concern in good faith before either side takes formal steps.`,
+  ]],
+  ["14. General", [
+    `If any part of these terms is found to be unenforceable, the rest stays in effect. If we do not enforce a term straight away, we have not given up the right to do so later. These terms, together with the privacy and cookie policy, are the whole agreement between you and us about the site.`,
+  ]],
+  ["15. Contact", [
+    `Questions, corrections or requests: ${contact("Terms")}.`,
+  ]],
+];
+
+const faq: [string, string][] = [
+  [`Is ${name} paid to feature shops?`, "No. Shops cannot pay to be included or ranked. Our selection is editorial and independent."],
+  ["Are the opening hours guaranteed?", "No. We check them and show when we last did, but shops change hours without notice. “Open now” is an estimate, so confirm with the shop before you travel."],
+  ["Do you sell anything or take payments?", "No. We are a guide, not a shop. Anything you buy is bought from the shop directly, and the sale is between you and them."],
+  ["Where is my saved list stored?", "Only in your own browser, on your device. We never receive it. Clearing your browser data removes it, and it will not follow you to another device."],
+  ["Can I use your text or photos?", "You can share links and quote short extracts with a credit and a link back. Photos belong to their photographers. For anything else, ask us first."],
+  ["How do I suggest a shop or report a mistake?", `Use the “Suggest an address” form on the About page${SITE.contact ? ` or write to ${SITE.contact}` : ""}. We read everything and publish what fits the guide.`],
+  ["Do you use cookies or track me?", "Saved shops stay in your browser. Analytics, if we run them, only switch on with your consent or where the law lets you opt out, and a Global Privacy Control signal is always respected. See the privacy and cookie policy, and “Cookie settings” in the footer to change your choice."],
+  ["Can I rely on the guide as advice?", "It is meant to inspire and inform, not as professional advice. Use your own judgement and check details yourself."],
+  ["What if I disagree with something on the site?", "Tell us. We will correct factual errors and will talk through any other concern before it becomes a dispute."],
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+};
+---
+<Base title="Terms and conditions" description="The terms for using the site, and answers to common questions." jsonLd={jsonLd}>
+  <div class="wrap"><div class="g"><div class="d-10 t-12 prose wide terms">
+    <h1 class="h1">Terms and conditions</h1>
+    <p class="lede">The rules for using the site, in plain language. Last updated {updated}.</p>
+    {sections.map(([h, ps]) => <><h2>{h}</h2>{ps.map((p) => <p set:html={p} />)}</>)}
+
+    <h2>Frequently asked questions</h2>
+    <div>
+      {faq.map(([q, a]) => (
+        <details class="acc"><summary><span>{q}</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><p>{a}</p></details>
+      ))}
+    </div>
+  </div></div></div>
+</Base>

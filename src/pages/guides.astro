@@ -1,0 +1,90 @@
+---
+import Base from "../layouts/Base.astro";
+import GuideCard from "../components/GuideCard.astro";
+import PointsMap from "../components/PointsMap.astro";
+import { getAll } from "../lib/content";
+import { CATEGORIES, LABELS, categoryLabel } from "../lib/settings";
+import { cityHue, guideUrl } from "../lib/util";
+import { landmarkPaths } from "../lib/landmarks";
+import { thumbUrl } from "../lib/thumbs";
+// Cities below the publishing threshold (Site settings) are left off this page until they grow.
+const { listedGuides: guides, cityShops } = await getAll();
+const shops = guides.flatMap((g) => cityShops(g.id));
+const L = LABELS.guides;
+
+// Per city: how many shops in each category, so the "Looking for" filter can count and hide.
+const catCount = (id: string) => cityShops(id).reduce<Record<string, number>>((m, s) => {
+  new Set([s.data.category, ...s.data.categories]).forEach((c) => (m[c] = (m[c] ?? 0) + 1));
+  return m;
+}, {});
+const cities = guides.map((g) => ({ g, n: cityShops(g.id).length, cats: catCount(g.id) }));
+const usedCats = new Set(cities.flatMap((c) => Object.keys(c.cats)));
+const catOpts = [...Object.entries(CATEGORIES).filter(([k]) => usedCats.has(k)), ...[...usedCats].filter((k) => !CATEGORIES[k]).map((k) => [k, categoryLabel(k)])];
+const countries = [...new Set(guides.map((g) => g.data.country))].sort((a, b) => a.localeCompare(b))
+  .map((name) => ({ name, key: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), cities: cities.filter((c) => c.g.data.country === name) }));
+const keyOf = Object.fromEntries(countries.map((c) => [c.name, c.key]));
+
+// One point per city, at the middle of its shops, sized by how many there are.
+// The card shows the same cover as the guide card: its photo, or else the city's line-drawn landmark.
+const points = await Promise.all(cities.filter((c) => c.n).map(async ({ g, n }) => {
+  const cs = cityShops(g.id);
+  return {
+    kind: "city" as const, id: g.id, name: g.data.name, url: guideUrl(g.id), country: g.data.country, count: n, tz: g.data.timezone,
+    lat: cs.reduce((a, s) => a + s.data.lat, 0) / n, lng: cs.reduce((a, s) => a + s.data.lng, 0) / n,
+    size: Math.round(Math.min(26, 10 + Math.sqrt(n) * 3)), photo: await thumbUrl(g.data.cover || null), hue: cityHue(g.data.name),
+    art: g.data.cover ? null : landmarkPaths(g.id),
+  };
+}));
+const sorts = [["country", "Country"], ["az", "A to Z"], ["most", "Most addresses"]];
+---
+<Base title={L.title} description={L.intro || undefined}>
+  <div class="wrap">
+    <div class="g"><div class="d-8 t-12"><h1 class="h1">{L.title}</h1>{L.intro && <p class="lede" style="margin-top:12px">{L.intro}</p>}
+      <div class="g-meta small"><span><b>{guides.length}</b> cities</span><span><b>{countries.length}</b> countries</span><span><b>{shops.length}</b> addresses</span><span data-live><template><b data-open-count="all"></b> open now</template></span></div></div></div>
+
+    {points.length > 0 && <div class="gl-map"><PointsMap points={points} scope="world" label={`Map of the ${points.length} city guides`} /></div>}
+
+    <div class="gl-tools" data-guides-tools>
+      <div class="gl-row">
+        <label for="gq" class="vh">Find a city or country</label>
+        <div class="sbox"><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="gq" class="gl-search" type="search" placeholder="Find a city or country" autocomplete="off" /></div>
+      </div>
+      {catOpts.length > 1 && <div class="gl-row"><span class="label gl-lab">Looking for</span><div class="fopts">
+        <button type="button" class="pill" data-gcat="" aria-pressed="true">Everything</button>
+        {catOpts.map(([k, l]) => <button type="button" class="pill" data-gcat={k} aria-pressed="false">{l}</button>)}
+      </div></div>}
+      <div class="gl-row"><span class="label gl-lab">Country</span><div class="fopts">
+        <button type="button" class="pill" data-gcountry="" aria-pressed="true">All</button>
+        {countries.map((c) => <button type="button" class="pill" data-gcountry={c.key} aria-pressed="false">{c.name}<small>{c.cities.length}</small></button>)}
+      </div></div>
+      <div class="gl-row" role="group" aria-label="Sort by"><span class="label gl-lab">Sort by</span><div class="fopts">
+        {sorts.map(([v, l], i) => <button type="button" class="pill" data-gsort={v} aria-pressed={i === 0 ? "true" : "false"}>{l}</button>)}
+      </div></div>
+    </div>
+
+    <p class="small gl-count" id="gcount" aria-live="polite"></p>
+    <div id="gl-groups">
+      {countries.map((c) => (
+        <section class="gl-country" data-country={c.key} aria-labelledby={`c-${c.key}`} style={`--sd:${Math.min(c.cities.length, 4)};--st:${Math.min(c.cities.length, 3)};--sm:${Math.min(c.cities.length, 2)}`}>
+          <div class="gl-country-head"><h2 class="h3" id={`c-${c.key}`}>{c.name}</h2>
+            <span class="small">{c.cities.length} {c.cities.length === 1 ? "city" : "cities"}, {c.cities.reduce((a, x) => a + x.n, 0)} addresses</span></div>
+          <div class="gl-grid">
+            {c.cities.map(({ g, n, cats }) => (
+              <div class="gl-item m-6 t-4 d-3" data-id={g.id} data-name={g.data.name} data-country={keyOf[g.data.country]}
+                data-n={n} data-cats={JSON.stringify(cats)} data-text={`${g.data.name} ${g.data.country} ${g.data.neighbourhoods.map((h) => h.name).join(" ")} ${g.data.short ?? ""}`.toLowerCase()}>
+                <GuideCard guide={g} count={n} cols="" country />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+    <div class="g gl-grid gl-flat" id="gl-flat" hidden></div>
+    <div class="empty" id="gempty" hidden><p>No guide matches that yet.</p><button class="btn light" type="button" data-greset>Show every guide</button></div>
+  </div>
+</Base>
+
+<script>
+  import { initGuides } from "../scripts/guides.ts";
+  initGuides();
+</script>

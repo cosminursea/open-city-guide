@@ -1,0 +1,21 @@
+---
+// The week's opening hours. A day with a lunch closure shows both ranges; unknown hours show a
+// warning instead of a table full of "Closed".
+import { DAYS, DAY_LONG } from "../data/site";
+import { dayRanges, hoursKnown, type Shop } from "../lib/util";
+interface Props { shop: Shop }
+const { shop } = Astro.props;
+const known = hoursKnown(shop);
+---
+{known ? (
+  <table class="hours" data-hours-tz={shop.data.timezone}>
+    <caption class="vh">Opening hours</caption>
+    {DAYS.map((d, i) => { const r = dayRanges(shop.data.hours[d]); return (
+      <tr data-day={i}><th scope="row">{DAY_LONG[i]}<span data-today-label></span></th>
+        <td>{r ? r.map(([a, b], k) => <>{k > 0 && <><span class="vh">, then </span><br /></>}{a}–{b}</>) : "Closed"}</td></tr>
+    ); })}
+  </table>
+) : (
+  <p class="hours-unknown">Hours not confirmed, check before visiting.</p>
+)}
+{shop.data.hoursNote && <p class="hours-note small">{shop.data.hoursNote}</p>}

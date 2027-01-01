@@ -1,0 +1,124 @@
+---
+import Base from "../layouts/Base.astro";
+import ShopCard from "../components/ShopCard.astro";
+import { getAll } from "../lib/content";
+import { LABELS, SITE, categoryLabel } from "../lib/settings";
+import { DAYS, DAY_SHORT } from "../data/site";
+import { shopUrl, hoursArray, hoursKnown, dayRanges, rangesText, type Shop } from "../lib/util";
+const { guides, cityShops } = await getAll();
+const L = LABELS.saved;
+
+// "Mon–Sat 10:00–19:00, Sun closed": consecutive days with the same hours are grouped.
+// A lunch closure reads "10:00–13:00 / 14:00–19:00".
+const hoursLine = (s: Shop) => {
+  if (!hoursKnown(s)) return "Hours not confirmed";
+  const h = DAYS.map((d) => s.data.hours[d] ?? null);
+  const out: string[] = [];
+  for (let i = 0; i < 7; ) {
+    let j = i; while (j + 1 < 7 && h[j + 1] === h[i]) j++;
+    const days = i === j ? DAY_SHORT[i] : `${DAY_SHORT[i]}–${DAY_SHORT[j]}`;
+    out.push(`${days} ${h[i] ? rangesText(dayRanges(h[i])!, " / ") : "closed"}`);
+    i = j + 1;
+  }
+  return out.join(", ");
+};
+// Everything the exports need, keyed by shop id; the browser picks the saved ones.
+const base = SITE.url.replace(/\/$/, "");
+const exportData = Object.fromEntries(guides.flatMap((g) => cityShops(g.id).map((s) => [s.id, {
+  name: s.data.name, city: g.data.name, cat: categoryLabel(s.data.category), hood: s.data.neighbourhood,
+  address: s.data.address, lat: s.data.lat, lng: s.data.lng, hours: hoursLine(s), web: s.data.website ?? "", url: base + shopUrl(s),
+  // For the route planner
+  cityId: g.id, path: shopUrl(s), h: hoursArray(s),
+  cats: (s.data.categories?.length ? s.data.categories : [s.data.category]).map(categoryLabel).join(", "),
+}])));
+const cities = guides.filter((g) => cityShops(g.id).length).map((g) => ({ id: g.id, name: g.data.name, tz: g.data.timezone, url: `/${g.id}/` }));
+---
+<Base title={L.title} description={L.intro || undefined}>
+  <div class="wrap">
+    <div class="g"><div class="d-8 t-12"><h1 class="h1">{L.title}</h1><p class="lede" style="margin-top:12px"><span data-saved-total>0 addresses</span>. {L.intro}</p></div></div>
+    <div class="saved-tools is-hidden" data-saved-tools>
+      <div class="seg saved-views" role="group" aria-label="View">
+        <button type="button" data-saved-view="route" aria-pressed="true">Plan a route</button>
+        <button type="button" data-saved-view="list" aria-pressed="false">All saved</button>
+      </div>
+      <div class="saved-exports" data-saved-exports>
+      <button class="btn sm light" type="button" data-export-pdf>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0L5 7m3 3l3-3M3 11v2.5h10V11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-pdf-label>Download PDF</span>
+      </button>
+      <button class="btn sm light" type="button" data-export-maps aria-expanded="false" aria-controls="maps-help">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5s4.5-4.2 4.5-7.7a4.5 4.5 0 0 0-9 0c0 3.5 4.5 7.7 4.5 7.7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="6.8" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Export to Maps
+      </button>
+      </div>
+      <div class="maps-help" id="maps-help" hidden>
+        <p><strong>Your list is downloading</strong> as <code>saved-places.kml</code>. To add it to Google Maps:</p>
+        <ol>
+          <li>Open <a class="lnk" href="https://www.google.com/maps/d/create" target="_blank" rel="noopener">Google My Maps<span class="vh"> (opens in a new tab)</span></a> on a computer and sign in.</li>
+          <li>Click <em>Import</em> under the first layer and choose the downloaded file.</li>
+          <li>The map now shows in the Google Maps app under <em>You</em> › <em>Saved</em> › <em>Maps</em>, on every device.</li>
+        </ol>
+        <p class="muted">Each shop comes with its address, hours and a link back to its page. <button class="link-btn" type="button" data-export-maps-again>Download again</button></p>
+      </div>
+    </div>
+    <div class="sec planner saved-route is-hidden" style="padding-top:40px" data-saved-route></div>
+    <div class="sec" style="padding-top:40px" data-saved-list>
+      {guides.map((g) => { const ls = cityShops(g.id); return ls.length > 0 && (
+        <div data-saved-group class="is-hidden">
+          <div class="group-h"><h2 class="h2">{g.data.name}</h2><a class="lnk" href={`/${g.id}/`}>{LABELS.shop.readGuide}</a></div>
+          <div class="g">{ls.map((s) => <div class="m-6 t-4 d-3 is-hidden" data-saved-card={s.id}><ShopCard shop={s} cols="" /></div>)}</div>
+        </div>
+      ); })}
+      <div class="empty" data-saved-empty>{L.empty}<br /><a class="btn" href="/guides/">{L.emptyButton}</a></div>
+    </div>
+    <div class="print-list" id="print-list" aria-hidden="true"></div>
+  </div>
+  <script type="application/json" id="guide-export" set:html={JSON.stringify({ site: SITE.name, shops: exportData, cities }).replace(/</g, "\\u003c")} />
+  <script>import "../scripts/saved.ts";</script>
+</Base>
+<style is:global>
+  [data-saved-list] [data-saved-group]:not(.is-hidden) ~ [data-saved-group]:not(.is-hidden) .group-h{border-top:1px solid var(--border);padding-top:28px;margin-top:40px}
+  [data-saved-list] .group-h{border-top:0;padding-top:0;margin-top:0}
+  .saved-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+  .saved-tools.is-hidden{display:none}
+  .saved-tools .btn svg{width:16px;height:16px;flex:none}
+  .saved-views{margin-right:8px}
+  @media (max-width:767px){.saved-views{flex-basis:100%;margin:0 0 4px;justify-content:stretch}.saved-views button{flex:1}}
+  /* Download PDF and Export to Maps: beside the view switch, on the right, for All saved; after the
+     Google Maps button for a route (saved-route.ts moves them). On phones they take their own line. */
+  .saved-exports{display:flex;flex-wrap:wrap;gap:8px}
+  .saved-exports .btn svg{width:16px;height:16px;flex:none}
+  @media (min-width:768px){.saved-tools .saved-exports{margin-left:auto}}
+  @media (max-width:767px){.plan-actions .saved-exports{flex-basis:100%}}
+  .maps-help{flex-basis:100%;margin-top:8px;padding:18px 20px;border-radius:var(--r);background:var(--chip);font-size:.9375rem;line-height:1.5;max-width:62ch}
+  .maps-help[hidden]{display:none}
+  .maps-help ol{margin:10px 0;padding-left:1.25em}
+  .maps-help li + li{margin-top:4px}
+  .maps-help code{font-size:.875em}
+  .maps-help .link-btn{padding:0;text-decoration:underline;text-underline-offset:3px}
+  .print-list{display:none}
+
+  /* The PDF is the browser's print-to-PDF: the site's type and greys, laid out like the list view */
+  @media print{
+    @page{size:A4;margin:14mm 14mm 16mm}
+    .site-header,.site-footer,.saved-tools,[data-saved-list],[data-saved-route],.h1,.lede{display:none !important}
+    body{background:#fff !important;color:#000 !important}
+    .print-list{display:block;font-family:var(--font);font-size:9.5pt;line-height:1.4;color:#000;--mut:rgba(0,0,0,.56);--bd:rgba(0,0,0,.12)}
+    .pl-top{display:flex;justify-content:space-between;font-size:9pt;color:var(--mut)}
+    .pl-title{font-size:34pt;line-height:1;letter-spacing:-.035em;font-weight:500;margin:26pt 0 6pt}
+    .pl-sub{font-size:12pt;letter-spacing:-.01em;color:rgba(0,0,0,.78)}
+    .pl-city{margin-top:26pt}
+    .pl-city-h{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:8pt;border-bottom:.75pt solid #000;break-after:avoid}
+    .pl-city-h h2{font-size:17pt;letter-spacing:-.025em;font-weight:500;margin:0}
+    .pl-city-h span{font-size:9pt;color:var(--mut)}
+    .pl-shop{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.1fr);gap:14pt;padding:9pt 0;border-bottom:.5pt solid var(--bd);break-inside:avoid}
+    .pl-name{font-size:10.5pt;font-weight:500}
+    .pl-mut{color:var(--mut)}
+    .pl-shop a{text-decoration:none}
+    /* Route: numbered stops with the walk between them */
+    .pl-stop{display:grid;grid-template-columns:18pt minmax(0,1.25fr) minmax(0,1fr) minmax(0,.7fr);gap:12pt;padding:9pt 0;border-bottom:.5pt solid var(--bd);break-inside:avoid}
+    .pl-n{width:14pt;height:14pt;border-radius:50%;background:#000;color:#fff;font-size:7.5pt;font-weight:500;display:grid;place-items:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .pl-leg{font-size:8.5pt;color:var(--mut);margin-bottom:2pt}
+    .pl-note{margin-top:12pt;color:var(--mut)}
+    .pl-links{margin-top:12pt}
+    .pl-links a{color:#000;text-decoration:underline}
+  }
+</style>

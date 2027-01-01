@@ -1,0 +1,46 @@
+{
+  "name": "Sabão & Co",
+  "published": true,
+  "city": "lisbon",
+  "neighbourhood": "Alfama",
+  "category": "beauty",
+  "categories": [
+    "beauty",
+    "lifestyle"
+  ],
+  "price": 1,
+  "address": "1 Example Street, Lisbon",
+  "lat": 38.7125,
+  "lng": -9.1301,
+  "timezone": "Europe/Lisbon",
+  "hours": {
+    "mon": "10:00-18:00",
+    "tue": "10:00-18:00",
+    "wed": "10:00-18:00",
+    "thu": "10:00-18:00",
+    "fri": "10:00-18:00",
+    "sat": "10:00-18:00",
+    "sun": null
+  },
+  "lede": "Soap cut from the block with a wire, wrapped in yesterday's news.",
+  "description": "A sample soap shop in a neighbourhood of its own.",
+  "why": "We included it because the whole street smells better for it.",
+  "lookFor": [
+    "Olive oil soap",
+    "Lavender bundles"
+  ],
+  "features": [
+    "independent",
+    "ownlabel",
+    "conscious"
+  ],
+  "tip": null,
+  "website": "https://sabao-and-co.example",
+  "instagram": "",
+  "photos": [
+    {
+      "image": "/images/uploads/sample-sabao-and-co.jpg"
+    }
+  ],
+  "placeholderHue": 75
+}

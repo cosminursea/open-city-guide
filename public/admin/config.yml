@@ -1,0 +1,797 @@
+# Decap CMS settings: what can be edited in the browser, and where it is saved.
+# Setup steps are in docs/deploy.md.
+
+backend:
+  name: github
+  repo: YOUR-GITHUB-NAME/YOUR-REPO   # npm run setup fills this in
+  branch: main
+  commit_messages:
+    create: "Add {{collection}}: {{slug}}"
+    update: "Update {{collection}}: {{slug}}"
+    delete: "Remove {{collection}}: {{slug}}"
+    # Photo uploads and deletions don't rebuild the site on their own ("[skip ci]" tells Cloudflare
+    # Pages to skip them): the Publish that uses the photo builds it, so it isn't stuck behind them.
+    uploadMedia: "[skip ci] Upload {{path}}"
+    deleteMedia: "[skip ci] Delete {{path}}"
+  # Sign-in runs on the site itself (functions/api/ in the repo), not on Netlify.
+  # Set this to the address you use the editor on, no trailing slash. Switch it to
+  # https://example.com once the custom domain is live (and update the GitHub app's callback URL).
+  base_url: https://example.com
+  auth_endpoint: api/auth
+
+# Uncomment to work with drafts: changes wait in a "Workflow" board until someone approves them.
+# Useful once city desks start editing.
+# publish_mode: editorial_workflow
+
+# Lets you use the editor on your computer without signing in:
+# run `npx decap-server` next to `npm run dev`, then open http://localhost:4321/admin/
+local_backend: true
+
+site_url: https://example.com
+display_url: https://example.com
+logo_url: /favicon.svg
+
+# Photos are kept in src/assets/ so the build can resize them and serve AVIF and WebP.
+# Content files still refer to them as /images/uploads/...
+media_folder: src/assets/images/uploads
+public_folder: /images/uploads
+
+collections:
+  # =============================================================== SHOPS
+  - name: shops
+    label: Shops
+    label_singular: Shop
+    description: One entry per shop. The file name becomes the web address, e.g. /paris/papier-peint/, unless you set a different Web address. Untick "Show on the site" to hide a shop without deleting it.
+    folder: src/content/shops
+    extension: json
+    format: json
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    identifier_field: name
+    summary: "{{name}}, {{city}}"
+    sortable_fields: [name, city, order]
+    view_groups:
+      - { label: City, field: city }
+    fields:
+      - { name: name, label: Name, widget: string }
+      - { name: published, label: Show on the site, widget: boolean, default: true }
+      # The shop's address. The checks on save (free within the city, old address recorded) are in slugs.js.
+      - name: slug
+        label: Web address
+        widget: string
+        required: false
+        pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', "Use lowercase letters, numbers and single hyphens only, e.g. corner-books"]
+        hint: "The end of the shop's address: example.com/city/web-address/. Leave empty to use the file name. If you change it, the old address keeps working and sends visitors to the new one. It must be free within the city."
+      - name: formerUrls
+        label: Old web addresses
+        widget: list
+        required: false
+        hint: "Filled in automatically when the web address or city changes, e.g. /stockholm/old-name/. Each one sends visitors to the shop's current address. Remove a line to stop that redirect."
+      - { name: livePath, label: Address at last save, widget: hidden, required: false }
+      - name: city
+        label: City guide
+        widget: relation
+        collection: guides
+        value_field: "{{slug}}"
+        search_fields: [name]
+        display_fields: [name]
+        hint: "If this city guide is deleted or hidden, the shop is hidden too."
+      - { name: neighbourhood, label: Neighbourhood, widget: string, hint: "Use a name from the city guide's neighbourhoods to appear under it; anything else shows under Elsewhere." }
+      - name: category
+        label: Main category
+        widget: relation
+        collection: settings
+        file: taxonomy
+        value_field: "categories.*.key"
+        search_fields: ["categories.*.label"]
+        display_fields: ["categories.*.label"]
+      - name: categories
+        label: All categories
+        widget: relation
+        collection: settings
+        file: taxonomy
+        value_field: "categories.*.key"
+        search_fields: ["categories.*.label"]
+        display_fields: ["categories.*.label"]
+        multiple: true
+        hint: "Used by the filters on Addresses. Include the main category."
+      - { name: price, label: "Price (1 = €, 4 = €€€€)", widget: number, value_type: int, min: 1, max: 4, default: 2 }
+      - name: storeType
+        label: Type of shop
+        widget: select
+        default: independent
+        required: false
+        options:
+          - { label: Independent, value: independent }
+          - { label: Brand store (the brand's own shop), value: brandStore }
+          - { label: Department store, value: department }
+        hint: "Brand stores get a badge, a filter on Addresses, and are grouped at the end of the city guide."
+
+      - { name: lede, label: Lede, widget: text, hint: "One sentence at the top of the shop page." }
+      - { name: description, label: Description, widget: text, required: false, hint: "A few plain sentences about the shop, shown under the lede." }
+      - { name: why, label: "Why it's here", widget: text, required: false }
+      - { name: lookFor, label: Look out for, widget: list, required: false, hint: "Comma-separated, e.g. Ceramics, Linen, Books" }
+      - name: features
+        label: Good to know
+        widget: relation
+        collection: settings
+        file: taxonomy
+        value_field: "features.*.key"
+        search_fields: ["features.*.name"]
+        display_fields: ["features.*.name"]
+        multiple: true
+        required: false
+      - { name: tip, label: Visit tip, widget: string, required: false }
+
+      # A list of photo rows (instagram-photos.js): paste an Instagram post's link and its photo, account
+      # and date are filled in. The first row is the cover; drag rows to set the order on the shop page.
+      - name: photos
+        label: Photos
+        widget: instagram-photos
+        required: false
+        hint: "Paste a link in a row: an Instagram post, a page of the shop's website, a LinkedIn post or a photo's own address. The photo, the account or source and the date are added by themselves, and a post or page with several photos lets you choose one. The first photo is the cover, used on cards, lists, maps and the share image. Drag rows (or use ↑ ↓) to set the order on the shop page."
+
+      - name: hours
+        label: Opening hours
+        widget: object
+        collapsed: false
+        hint: "Local time, written like 10:00-19:30. For a lunch closure write both parts: 10:00-13:00,14:00-19:00. Leave empty if closed that day."
+        fields:
+          - { name: mon, label: Monday, widget: string, required: false, pattern: ['^(\d{2}:\d{2}-\d{2}:\d{2}(, ?\d{2}:\d{2}-\d{2}:\d{2})*)?$', "Use 10:00-19:30, or 10:00-13:00,14:00-19:00 for a lunch closure, or leave empty"] }
+          - { name: tue, label: Tuesday, widget: string, required: false, pattern: ['^(\d{2}:\d{2}-\d{2}:\d{2}(, ?\d{2}:\d{2}-\d{2}:\d{2})*)?$', "Use 10:00-19:30, or 10:00-13:00,14:00-19:00 for a lunch closure, or leave empty"] }
+          - { name: wed, label: Wednesday, widget: string, required: false, pattern: ['^(\d{2}:\d{2}-\d{2}:\d{2}(, ?\d{2}:\d{2}-\d{2}:\d{2})*)?$', "Use 10:00-19:30, or 10:00-13:00,14:00-19:00 for a lunch closure, or leave empty"] }
+          - { name: thu, label: Thursday, widget: string, required: false, pattern: ['^(\d{2}:\d{2}-\d{2}:\d{2}(, ?\d{2}:\d{2}-\d{2}:\d{2})*)?$', "Use 10:00-19:30, or 10:00-13:00,14:00-19:00 for a lunch closure, or leave empty"] }
+          - { name: fri, label: Friday, widget: string, required: false, pattern: ['^(\d{2}:\d{2}-\d{2}:\d{2}(, ?\d{2}:\d{2}-\d{2}:\d{2})*)?$', "Use 10:00-19:30, or 10:00-13:00,14:00-19:00 for a lunch closure, or leave empty"] }
+          - { name: sat, label: Saturday, widget: string, required: false, pattern: ['^(\d{2}:\d{2}-\d{2}:\d{2}(, ?\d{2}:\d{2}-\d{2}:\d{2})*)?$', "Use 10:00-19:30, or 10:00-13:00,14:00-19:00 for a lunch closure, or leave empty"] }
+          - { name: sun, label: Sunday, widget: string, required: false, pattern: ['^(\d{2}:\d{2}-\d{2}:\d{2}(, ?\d{2}:\d{2}-\d{2}:\d{2})*)?$', "Use 10:00-19:30, or 10:00-13:00,14:00-19:00 for a lunch closure, or leave empty"] }
+      - { name: hoursUnknown, label: Hours not confirmed, widget: boolean, default: false, required: false, hint: "Tick when the hours couldn't be checked. The page then says so, and the shop is left out of open-now counts and saved routes. Also assumed when every day is empty." }
+      - { name: hoursNote, label: Hours note, widget: string, required: false, hint: "A short line under the hours, e.g. Open Thu–Sat only, Closes for lunch, Expect a queue." }
+      - name: closures
+        label: Holidays and closures
+        widget: list
+        required: false
+        collapsed: true
+        summary: "{{fields.from}} to {{fields.to}}: {{fields.note}}"
+        hint: "Dates when this shop is closed or keeps different hours: a summer break, Christmas, a renovation. Public holidays are already known for every country; add a date here only to correct one, e.g. a shop that opens on a holiday. Old dates can stay, they are ignored."
+        fields:
+          - { name: from, label: From, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, picker_utc: true }
+          - { name: to, label: To (last day), widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, picker_utc: true, required: false, hint: "Leave empty for a single day." }
+          - { name: hours, label: Hours on those days, widget: string, required: false, pattern: ['^(\d{2}:\d{2}-\d{2}:\d{2}(, ?\d{2}:\d{2}-\d{2}:\d{2})*)?$', "Use 10:00-14:00, or leave empty if closed"], hint: "Leave empty when closed. Fill in for special hours, e.g. 10:00-14:00 on Christmas Eve." }
+          - { name: note, label: Reason, widget: string, required: false, hint: "Shown to visitors, e.g. Summer break, Christmas, Renovation." }
+      - { name: lastVerified, label: Last checked, widget: string, required: false, hint: "e.g. October 2026. Shown under the opening hours." }
+
+      - { name: address, label: Address, widget: string }
+      - { name: lat, label: Latitude, widget: number, value_type: float, hint: "Right-click the shop in Google Maps; the first number is latitude." }
+      - { name: lng, label: Longitude, widget: number, value_type: float, hint: "The second number from Google Maps." }
+      - { name: timezone, label: Time zone, widget: string, default: Europe/Paris, hint: "e.g. Europe/Paris, Europe/London, Europe/Lisbon. Used for live open/closed status." }
+      - { name: website, label: Website, widget: string, required: false, hint: "Full address, starting with https://" }
+      - { name: instagram, label: Instagram handle, widget: string, required: false, hint: "Without the @" }
+      - { name: order, label: Order in lists, widget: number, value_type: int, default: 999, hint: "Optional. Shops with a number come right after the ones in Editors' choices (Pages), lowest first. Leave 999 to let the site rank it automatically." }
+      - { name: placeholderHue, label: Placeholder tint, widget: hidden, default: 30 }
+
+  # =============================================================== CITY GUIDES
+  - name: guides
+    label: City guides
+    label_singular: City guide
+    description: One entry per city. The file name becomes the web address, e.g. /paris/. Deleting or hiding a city also hides its shops (they are kept, not deleted).
+    folder: src/content/guides
+    extension: json
+    format: json
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    identifier_field: name
+    sortable_fields: [name, order]
+    fields:
+      - { name: name, label: City, widget: string }
+      - { name: published, label: Show on the site, widget: boolean, default: true }
+      - { name: forcePublish, label: Publish anyway, widget: boolean, default: false, required: false, hint: "Cities with fewer addresses than the threshold in Site settings stay off the home page, the Guides page, search and the sitemap (their page still works from a direct link). Tick to list this city regardless." }
+      - { name: country, label: Country, widget: string }
+      - { name: timezone, label: Time zone, widget: string, default: Europe/Paris, hint: "e.g. Europe/Paris" }
+      - { name: order, label: Order, widget: number, value_type: int, default: 999, hint: "Lower numbers come first in menus and lists." }
+      - { name: updated, label: Last updated, widget: string, required: false, hint: "e.g. October 2026" }
+      - { name: cover, label: Cover photo, widget: image, required: false }
+      - { name: coverCredit, label: Cover photo credit, widget: string, required: false, hint: "Photographer or source, shown as a small badge on the photo. Leave empty for none." }
+      - { name: intro, label: Introduction, widget: text }
+      - { name: short, label: Short line, widget: string, required: false, hint: "One line for guide cards and search results. Leave empty to use the introduction." }
+      - { name: desk, label: City desk, widget: text, required: false, hint: "Who looks after this city. Leave empty to use the default line from Page labels." }
+      - name: neighbourhoods
+        label: Neighbourhoods
+        widget: list
+        required: false
+        summary: "{{fields.name}}"
+        fields:
+          - { name: name, label: Name, widget: string }
+          - { name: line, label: One-line description, widget: string, required: false }
+      - name: day
+        label: A day in the city (editors' route)
+        hint: "The route shown on the city page, in the order of the stops below. Drag stops to reorder."
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - { name: note, label: Works on, widget: string, required: false, hint: "e.g. Tuesday to Saturday" }
+          - name: stops
+            label: Stops
+            widget: list
+            required: false
+            summary: "{{fields.time}} {{fields.text}}"
+            fields:
+              - { name: time, label: Time, widget: string, hint: "e.g. 10:00" }
+              - { name: shop, label: Shop, widget: relation, collection: shops, value_field: "{{slug}}", search_fields: [name], display_fields: [name], required: false, hint: "Leave empty for a break." }
+              - { name: title, label: Title if no shop, widget: string, required: false, hint: "e.g. Lunch, Coffee, A walk. Defaults to Lunch." }
+              - { name: text, label: What to do, widget: text }
+      - name: bringHome
+        label: Bring home
+        widget: list
+        required: false
+        summary: "{{fields.item}}"
+        fields:
+          - { name: item, label: Item, widget: string }
+          - { name: shop, label: Where to find it, widget: relation, collection: shops, value_field: "{{slug}}", search_fields: [name], display_fields: [name] }
+          - { name: photo, label: Photo, widget: image, required: false }
+          - { name: photoCredit, label: Photo credit, widget: string, required: false, hint: "Photographer or source, shown as a small badge on the photo. Leave empty for none." }
+      - { name: tip, label: Before you go, widget: text, required: false }
+      - { name: afterHours, label: After hours, widget: text, required: false }
+      - name: practical
+        label: Shopping practicalities for this city
+        widget: object
+        required: false
+        collapsed: true
+        hint: "Each country already has these lines (Site settings → Shopping practicalities). Fill one in here only when this city is different, e.g. Sunday opening. Leave empty to use the country's."
+        fields:
+          - { name: taxFree, label: Tax-free shopping, widget: text, required: false }
+          - { name: sundays, label: Sundays and opening, widget: text, required: false }
+          - { name: sales, label: Sales, widget: text, required: false }
+          - { name: paying, label: Paying, widget: text, required: false }
+      - name: closures
+        label: Closures for every shop in the city
+        widget: list
+        required: false
+        collapsed: true
+        summary: "{{fields.from}} to {{fields.to}}: {{fields.note}}"
+        hint: "Dates that apply to every shop in this city, e.g. a local festival. A shop's own dates win over these. Public holidays are already known and don't need adding."
+        fields:
+          - { name: from, label: From, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, picker_utc: true }
+          - { name: to, label: To (last day), widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, picker_utc: true, required: false, hint: "Leave empty for a single day." }
+          - { name: hours, label: Hours on those days, widget: string, required: false, pattern: ['^(\d{2}:\d{2}-\d{2}:\d{2}(, ?\d{2}:\d{2}-\d{2}:\d{2})*)?$', "Use 10:00-14:00, or leave empty if closed"], hint: "Leave empty when closed. Fill in for special hours, e.g. 10:00-14:00 on Christmas Eve." }
+          - { name: note, label: Reason, widget: string, required: false, hint: "Shown to visitors, e.g. Summer break, Christmas, Renovation." }
+
+  # =============================================================== ARTICLES
+  - name: edits
+    label: Articles
+    label_singular: Article
+    description: Walks, essays and short routes. Web address /edits/file-name/.
+    folder: src/content/edits
+    extension: json
+    format: json
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    identifier_field: title
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: published, label: Show on the site, widget: boolean, default: true }
+      - { name: kicker, label: Type, widget: string, default: Essay, hint: "A short word shown above the title, e.g. Walk, Essay, Route" }
+      - { name: dek, label: Standfirst, widget: text }
+      - { name: cover, label: Cover photo, widget: image, required: false }
+      - { name: coverCredit, label: Cover photo credit, widget: string, required: false, hint: "Photographer or source, shown as a small badge on the photo. Leave empty for none." }
+      - { name: order, label: Order, widget: number, value_type: int, default: 999 }
+      - { name: intro, label: Story (opening), widget: markdown, buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote], editor_components: [], required: false, hint: "The opening of the article, shown before the first shop. Write as much as you like: paragraphs, headings, links." }
+      - name: items
+        label: Shops in this article
+        widget: list
+        fields:
+          - { name: shop, label: Shop, widget: relation, collection: shops, value_field: "{{slug}}", search_fields: [name], display_fields: [name] }
+          - { name: note, label: Story for this shop, widget: markdown, buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote], editor_components: [], required: false, hint: "Any length, from one line to several paragraphs." }
+      - { name: outro, label: Story (closing), widget: markdown, buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote], editor_components: [], required: false, hint: "Shown after the last shop." }
+
+  # =============================================================== PAGES
+  - name: pages
+    label: Pages
+    description: The Home and About pages are built from sections. Add, remove, edit and drag sections into any order.
+    delete: false
+    files:
+      - name: editors-choice
+        label: Editors' choices
+        file: src/data/editors-choice.json
+        format: json
+        fields:
+          - { name: addresses, label: "Editors' order (addresses)", widget: relation, collection: shops, value_field: "{{slug}}", search_fields: [name], display_fields: [name], multiple: true, required: false, hint: "The shops that come first on the Addresses page (Editors' order) and in city lists, in exactly this order; drag to reorder. Everything not listed follows, ranked automatically: independents before brand stores, then the shops with the most photos and detail. The day route is set per city under Guides, and Worth the suitcase space on the Home page." }
+      - name: home
+        label: Home page
+        file: src/data/home.json
+        format: json
+        fields:
+          - { name: title, label: Browser tab title, widget: string, required: false, hint: "Shown before the site name, for example: Independent shops, city by city — My Guide. Keep it short: with the site name, Google shows about 60 characters. Leave empty to use the site name alone." }
+          - { name: description, label: Search engine description, widget: text, required: false, hint: "About 150 characters. Also used under the title when the page is shared." }
+          - { name: shareImage, label: Share image, widget: image, required: false, hint: "Shown when the page is shared (WhatsApp, iMessage, LinkedIn, Facebook…). Landscape, at least 1200 × 630; it is cropped to that shape. Leave empty for the automatic card. The preview on the right shows how it looks." }
+          - name: blocks
+            label: Sections
+            label_singular: section
+            widget: list
+            types:
+              - label: Search box
+                name: search
+                widget: object
+                summary: "Search: {{fields.placeholder}}"
+                fields:
+                  - { name: placeholder, label: Placeholder text, widget: string, default: "Where to?", hint: "Keep it short: it has to fit on a phone." }
+                  - { name: hint, label: Line under the search box, widget: string, required: false, default: "Search a city, a shop, or something to bring home." }
+                  - { name: showCities, label: Show city shortcuts, widget: boolean, default: true, hint: "The busiest cities show first; the rest open with All cities." }
+                  - { name: showOpenNow, label: Show "open right now" count, widget: boolean, default: true }
+                  - { name: openNowText, label: Text after the count, widget: string, default: "addresses are open right now, local time.", hint: "Shown as: 7 of 15 [this text]" }
+              - label: Featured guide
+                name: featuredGuide
+                widget: object
+                summary: "Featured: {{fields.city}}"
+                fields:
+                  - { name: city, label: City, widget: relation, collection: guides, value_field: "{{slug}}", search_fields: [name], display_fields: [name] }
+                  - { name: label, label: Small label, widget: string, required: false, default: "Guide of the month" }
+                  - { name: text, label: Text, widget: text, required: false, hint: "Leave empty to use the guide's introduction." }
+                  - { name: buttonLabel, label: Button, widget: string, default: "Read the guide" }
+                  - { name: linkLabel, label: Second link, widget: string, required: false, default: "See all addresses" }
+              - label: How it works
+                name: features
+                widget: object
+                summary: "{{fields.title}}"
+                fields:
+                  - { name: title, label: Title, widget: string, default: "How it works" }
+                  - { name: text, label: Text, widget: text, required: false }
+                  - { name: shop, label: Shop shown in the drawings, widget: relation, collection: shops, value_field: "{{slug}}", search_fields: [name], display_fields: [name], required: false, hint: "The shop page, saved list and route drawings use this shop and its neighbours. Leave empty for the top shop in Editors' choices." }
+                  - name: items
+                    label: Cards
+                    label_singular: card
+                    widget: list
+                    required: false
+                    summary: "{{fields.kind}}: {{fields.lead}}"
+                    hint: "Leave empty for all five cards in the usual order. Each card has a fixed drawing; you can change its words and drag the cards into any order."
+                    fields:
+                      - { name: kind, label: Card, widget: select, options: [{ label: Find shops, value: find }, { label: Shop details, value: details }, { label: Save, value: save }, { label: Plan your route, value: route }, { label: Open now, value: open }] }
+                      - { name: lead, label: Bold opening, widget: string, required: false, hint: "Leave empty for the standard text." }
+                      - { name: text, label: Text, widget: text, required: false, hint: "Leave empty for the standard text." }
+              - label: City guides
+                name: guides
+                widget: object
+                summary: "{{fields.title}}"
+                fields:
+                  - { name: title, label: Title, widget: string }
+                  - { name: text, label: Text, widget: text, required: false }
+                  - { name: linkLabel, label: Link to all guides, widget: string, required: false }
+                  - { name: limit, label: How many to show, widget: number, value_type: int, default: 8, min: 1, hint: "4 at a time on desktop; phones show one and part of the next, tablets two. The rest slide in." }
+              - label: Chosen shops
+                name: shops
+                widget: object
+                summary: "{{fields.title}}"
+                fields:
+                  - { name: title, label: Title, widget: string }
+                  - { name: text, label: Text, widget: text, required: false }
+                  - { name: shops, label: Shops, widget: relation, collection: shops, value_field: "{{slug}}", search_fields: [name], display_fields: [name], multiple: true, hint: "4 at a time on desktop; phones show one and part of the next, tablets two. The rest slide in." }
+                  - { name: linkLabel, label: Link text, widget: string, required: false }
+                  - { name: linkUrl, label: Link goes to, widget: string, required: false, default: "/addresses/" }
+              - label: Bring home
+                name: bringHome
+                widget: object
+                summary: "{{fields.title}}"
+                fields:
+                  - { name: title, label: Title, widget: string }
+                  - { name: text, label: Text, widget: text, required: false }
+                  - { name: limit, label: How many to show, widget: number, value_type: int, default: 4, hint: "Only used when you haven't picked items below: then it takes one item per city, from the shops that rank highest in Editors' choices." }
+                  - name: items
+                    label: Hand-picked items
+                    label_singular: item
+                    widget: list
+                    required: false
+                    summary: "{{fields.item}}"
+                    hint: "Choose exactly what shows here, in this order. Leave empty to let the site pick automatically."
+                    fields:
+                      - { name: item, label: Item, widget: string }
+                      - { name: shop, label: Where to find it, widget: relation, collection: shops, value_field: "{{slug}}", search_fields: [name], display_fields: [name] }
+                      - { name: photo, label: Photo, widget: image, required: false }
+                      - { name: photoCredit, label: Photo credit, widget: string, required: false, hint: "Shown as a small badge on the photo. Leave empty for none." }
+              - label: Articles
+                name: articles
+                widget: object
+                summary: "{{fields.title}}"
+                fields:
+                  - { name: title, label: Title, widget: string }
+                  - { name: text, label: Text, widget: text, required: false }
+                  - { name: items, label: Articles to show, widget: relation, collection: edits, value_field: "{{slug}}", search_fields: [title], display_fields: [title], multiple: true, required: false, hint: "Choose which articles appear here, in this order. Leave empty to show them all." }
+                  - { name: linkLabel, label: Link to the Articles page, widget: string, required: false, default: "Read all", hint: "Shown on the right of the title and links to /articles/. Leave empty to hide it." }
+              - label: Panels (one or two)
+                name: panels
+                widget: object
+                summary: "Panels"
+                fields:
+                  - name: panels
+                    label: Panels
+                    widget: list
+                    max: 2
+                    summary: "{{fields.title}}"
+                    fields:
+                      - { name: kind, label: Type, widget: select, options: [{ label: Text and button, value: link }, { label: Newsletter sign-up, value: newsletter }], default: link }
+                      - { name: title, label: Title, widget: string }
+                      - { name: text, label: Text, widget: text, required: false }
+                      - { name: buttonLabel, label: Button text, widget: string, required: false }
+                      - { name: buttonUrl, label: Button goes to, widget: string, required: false, hint: "Not used for newsletter panels." }
+              - label: Text
+                name: text
+                widget: object
+                summary: "Text: {{fields.title}}"
+                fields:
+                  - { name: title, label: Title, widget: string, required: false }
+                  - { name: body, label: Text, widget: markdown, buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote], editor_components: [] }
+              - label: Image
+                name: image
+                widget: object
+                summary: "Image: {{fields.caption}}"
+                fields:
+                  - { name: image, label: Image, widget: image, required: false }
+                  - { name: caption, label: Caption, widget: string, required: false }
+                  - { name: alt, label: Description for screen readers, widget: string, required: false }
+                  - { name: credit, label: Photo credit, widget: string, required: false, hint: "Photographer or source, shown as a small badge on the photo. Leave empty for none." }
+                  - { name: ratio, label: Shape, widget: select, default: wide, options: [{ label: Wide, value: wide }, { label: Landscape, value: landscape }, { label: Square, value: square }, { label: Portrait, value: portrait }] }
+
+      - name: about
+        label: About page
+        file: src/data/about.json
+        format: json
+        fields:
+          - { name: title, label: Browser tab title, widget: string, default: About }
+          - { name: description, label: Search engine description, widget: text, required: false, hint: "About 150 characters. Also used under the title when the page is shared." }
+          - { name: shareImage, label: Share image, widget: image, required: false, hint: "Shown when the page is shared (WhatsApp, iMessage, LinkedIn, Facebook…). Landscape, at least 1200 × 630; it is cropped to that shape. Leave empty for the automatic card. The preview on the right shows how it looks. Empty: the site's share image if there is one, otherwise the automatic card." }
+          - name: blocks
+            label: Sections
+            label_singular: section
+            widget: list
+            types:
+              - label: Page title and introduction
+                name: intro
+                widget: object
+                summary: "{{fields.title}}"
+                fields:
+                  - { name: title, label: Title, widget: string }
+                  - { name: text, label: Introduction, widget: text, required: false }
+              - label: Numbered steps
+                name: steps
+                widget: object
+                summary: "{{fields.title}}"
+                fields:
+                  - { name: title, label: Title, widget: string, required: false }
+                  - name: items
+                    label: Steps
+                    widget: list
+                    max: 4
+                    summary: "{{fields.title}}"
+                    fields:
+                      - { name: title, label: Title, widget: string }
+                      - { name: text, label: Text, widget: text }
+              - label: Text columns (one to three)
+                name: columns
+                widget: object
+                summary: "Columns"
+                fields:
+                  - name: columns
+                    label: Columns
+                    widget: list
+                    max: 3
+                    summary: "{{fields.title}}"
+                    fields:
+                      - { name: title, label: Title, widget: string, required: false }
+                      - { name: text, label: Text, widget: text, required: false }
+                      - { name: showLog, label: Show the "recent updates" list below, widget: boolean, default: false }
+              - label: Suggestion and desk forms
+                name: forms
+                widget: object
+                summary: "Forms"
+                fields:
+                  - name: suggest
+                    label: Suggest an address
+                    widget: object
+                    fields:
+                      - { name: show, label: Show, widget: boolean, default: true }
+                      - { name: title, label: Title, widget: string }
+                      - { name: text, label: Text, widget: text, required: false }
+                      - { name: buttonLabel, label: Button, widget: string, default: Send suggestion }
+                  - name: join
+                    label: Join a city desk (hidden unless you tick Show)
+                    widget: object
+                    fields:
+                      - { name: show, label: Show, widget: boolean, default: false }
+                      - { name: title, label: Title, widget: string }
+                      - { name: text, label: Text, widget: text, required: false }
+                      - { name: buttonLabel, label: Button, widget: string, default: Get in touch }
+              - label: Text
+                name: text
+                widget: object
+                summary: "Text: {{fields.title}}"
+                fields:
+                  - { name: title, label: Title, widget: string, required: false }
+                  - { name: body, label: Text, widget: markdown, buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote], editor_components: [] }
+              - label: Image
+                name: image
+                widget: object
+                summary: "Image: {{fields.caption}}"
+                fields:
+                  - { name: image, label: Image, widget: image, required: false }
+                  - { name: caption, label: Caption, widget: string, required: false }
+                  - { name: alt, label: Description for screen readers, widget: string, required: false }
+                  - { name: credit, label: Photo credit, widget: string, required: false, hint: "Photographer or source, shown as a small badge on the photo. Leave empty for none." }
+                  - { name: ratio, label: Shape, widget: select, default: wide, options: [{ label: Wide, value: wide }, { label: Landscape, value: landscape }, { label: Square, value: square }, { label: Portrait, value: portrait }] }
+          - name: log
+            label: Recent updates list
+            widget: list
+            required: false
+            hint: "Shown in a text column that has 'Show the recent updates list' ticked. Newest first."
+            summary: "{{fields.date}}: {{fields.text}}"
+            fields:
+              - { name: date, label: Date, widget: string, hint: "e.g. Oct 2026" }
+              - { name: city, label: City, widget: relation, collection: guides, value_field: "{{slug}}", search_fields: [name], display_fields: [name] }
+              - { name: text, label: What changed, widget: string }
+
+  # =============================================================== SETTINGS
+  - name: settings
+    label: Site settings
+    delete: false
+    files:
+      - name: forms
+        label: Forms and email
+        file: src/data/forms.json
+        format: json
+        description: "Where the forms on the site send their messages. Setup (once): create a free account at resend.com, verify your domain there, then in Cloudflare Pages → Settings → Variables and Secrets add a secret called RESEND_API_KEY. Without it, only a webhook below can deliver. Spam protection (Cloudflare Turnstile and rate limits) is set up once in Cloudflare; see the README."
+        fields:
+          - { name: from, label: Send from, widget: string, hint: "Must be an address on a domain verified in Resend, e.g. My Guide <forms@example.com>." }
+          - name: newsletter
+            label: Newsletter sign-up
+            widget: object
+            fields:
+              - { name: recipient, label: Send each sign-up to this email, widget: string, required: false }
+              - { name: webhook, label: Webhook address (optional), widget: string, required: false, hint: "A https:// address (Zapier, Make, Buttondown, Mailchimp automations…) that receives each sign-up as JSON: {form, subject, email, submittedAt}. Used as well as the email." }
+              - { name: subject, label: Email subject, widget: string }
+              - { name: success, label: Message after signing up, widget: string }
+          - name: suggest
+            label: Suggest an address
+            widget: object
+            fields:
+              - { name: recipient, label: Send suggestions to this email, widget: string, required: false }
+              - { name: webhook, label: Webhook address (optional), widget: string, required: false, hint: "A https:// address that receives each suggestion as JSON. Used as well as the email." }
+              - { name: subject, label: Email subject, widget: string }
+              - { name: success, label: Message after sending, widget: string }
+          - name: desk
+            label: Join a city desk
+            widget: object
+            collapsed: true
+            fields:
+              - { name: recipient, label: Send applications to this email, widget: string, required: false }
+              - { name: webhook, label: Webhook address (optional), widget: string, required: false }
+              - { name: subject, label: Email subject, widget: string }
+              - { name: success, label: Message after sending, widget: string }
+          - name: bug
+            label: Report a bug (footer link)
+            widget: object
+            fields:
+              - { name: recipient, label: Send bug reports to this email, widget: string, required: false }
+              - { name: webhook, label: Webhook address (optional), widget: string, required: false, hint: "A https:// address that receives each report as JSON. Used as well as the email." }
+              - { name: subject, label: Email subject, widget: string }
+              - { name: title, label: Overlay title, widget: string }
+              - { name: text, label: Overlay text, widget: text, required: false }
+              - { name: button, label: Button, widget: string }
+              - { name: fileLabel, label: Screenshot field label, widget: string, required: false }
+              - { name: success, label: Message after sending, widget: string }
+      - name: site
+        label: Name, logo, menu and footer
+        file: src/data/site.json
+        format: json
+        fields:
+          - { name: name, label: Site name, widget: string, hint: "Shown in the footer (and top right unless a logo replaces it) and in browser tabs." }
+          - { name: tagline, label: Tagline, widget: text, required: false, hint: "The line under the menu on every page." }
+          - { name: showTagline, label: Show the tagline, widget: boolean, default: true }
+          - { name: description, label: Search engine description, widget: text, required: false, hint: "Used by pages that have no description of their own. About 150 characters." }
+          - { name: author, label: Author, widget: string, required: false, hint: "Named as the author when a page is shared or shown in search results. Leave empty to use the site name." }
+          - { name: shareImage, label: Share image, widget: image, required: false, hint: "For pages without their own (Guides, Addresses, Saved and so on). Landscape, at least 1200 × 630. Leave empty for the automatic card." }
+          - { name: contact, label: Contact email, widget: string, required: false, hint: "Shown on the privacy and terms pages. Leave empty to point people to the bug report form instead." }
+          - { name: url, label: Site address, widget: string, default: "https://example.com" }
+          - { name: minAddressesToPublish, label: Addresses needed to list a city, widget: number, value_type: int, default: 5, min: 0, hint: "Cities with fewer addresses are left off the home page, the Guides page, search suggestions and the sitemap, and are hidden from search engines, until they grow. Their page still works from a direct link, marked First addresses, more coming. A city guide can override this with Publish anyway." }
+          - name: logo
+            label: Logo
+            widget: object
+            collapsed: false
+            fields:
+              - { name: mode, label: Show, widget: select, default: text, options: [{ label: Site name only, value: text }, { label: Logo only, value: logo }, { label: Logo and site name, value: both }] }
+              - { name: image, label: "Logo for dark pages (white artwork)", widget: image, required: false, hint: "Your monogram as SVG or PNG with a transparent background, drawn in white. It sits fixed in the top right corner of every page and replaces the site name there. Without a file, the site name is shown." }
+              - { name: imageLight, label: "Logo for light pages (dark artwork)", widget: image, required: false, hint: "The same monogram drawn in black. Leave empty to use the white one automatically inverted to black." }
+              - { name: height, label: Logo height in pixels, widget: number, value_type: int, default: 36, min: 24, max: 80, hint: "On phones it is shown at a bit smaller." }
+          - { name: favicon, label: Browser tab icon, widget: image, required: false, hint: "Square SVG or PNG. Leave empty for the default." }
+          - name: analytics
+            label: Analytics
+            widget: object
+            collapsed: true
+            hint: "Switched on only for visitors who agree in the cookie banner (or where the law allows it and they have not opted out). Nothing loads until then."
+            fields:
+              - { name: provider, label: Service, widget: select, default: none, options: [{ label: None, value: none }, { label: "Google Analytics 4", value: ga4 }, { label: Plausible, value: plausible }, { label: Cloudflare Web Analytics, value: cloudflare }] }
+              - { name: id, label: ID, widget: string, required: false, hint: "Google Analytics: the measurement ID (G-XXXXXXXXXX). Plausible: your site's domain (example.com). Cloudflare: the beacon token." }
+          - name: menu
+            label: Menu
+            widget: list
+            summary: "{{fields.label}} → {{fields.url}}"
+            hint: "The large menu top left. Drag to reorder. Pages: /guides/, /addresses/, /saved/, /about/, or a city like /paris/."
+            fields:
+              - { name: label, label: Label, widget: string }
+              - { name: url, label: Link, widget: string }
+          - name: footer
+            label: Footer
+            widget: object
+            fields:
+              - { name: text, label: Text under the name, widget: text, required: false }
+              - name: columns
+                label: Link columns
+                widget: list
+                max: 2
+                summary: "{{fields.title}}"
+                fields:
+                  - { name: title, label: Column title, widget: string }
+                  - name: links
+                    label: Links
+                    widget: list
+                    summary: "{{fields.label}}"
+                    fields:
+                      - { name: label, label: Label, widget: string }
+                      - { name: url, label: Link, widget: string, hint: "A page like /about/, a full web address, or mailto:you@example.com. Use #report-bug to open the Report a bug form." }
+
+      - name: practical
+        label: Shopping practicalities
+        file: src/data/practical.json
+        format: json
+        description: "Tax-free shopping, Sundays, sales and paying, per country. They show in the Practical section of every city guide in that country; a city guide can replace any line with its own."
+        fields:
+          - { name: intro, label: Tax-free note, widget: text, required: false, hint: "Shown under the boxes on every city page that has a tax-free line." }
+          - { name: checked, label: Last checked, widget: string, required: false, hint: "e.g. October 2026. Shown under the boxes." }
+          - name: countries
+            label: Countries
+            widget: list
+            summary: "{{fields.country}}"
+            fields:
+              - { name: country, label: Country, widget: string, hint: "Exactly as written in the city guides, e.g. United Kingdom." }
+              - { name: noTaxFree, label: No tax-free shopping here, widget: boolean, default: false, required: false, hint: "Tick to leave out the general tax-free note, e.g. for the United Kingdom." }
+              - { name: taxFree, label: Tax-free shopping, widget: text, required: false }
+              - { name: sundays, label: Sundays and opening, widget: text, required: false }
+              - { name: sales, label: Sales, widget: text, required: false }
+              - { name: paying, label: Paying, widget: text, required: false }
+
+      - name: taxonomy
+        label: Categories and features
+        file: src/data/taxonomy.json
+        format: json
+        fields:
+          - name: categories
+            label: Categories
+            widget: list
+            summary: "{{fields.label}}"
+            hint: "The key is used behind the scenes; don't change it once shops use it. Edit the label freely."
+            fields:
+              - { name: key, label: Key, widget: string, pattern: ['^[a-z0-9-]+$', "Lowercase letters, numbers and dashes only"] }
+              - { name: label, label: Label, widget: string }
+          - name: features
+            label: Features ("Good to know")
+            widget: list
+            summary: "{{fields.name}}"
+            hint: "The key is used behind the scenes; don't change it once shops use it."
+            fields:
+              - { name: key, label: Key, widget: string, pattern: ['^[a-z0-9-]+$', "Lowercase letters, numbers and dashes only"] }
+              - { name: name, label: Name, widget: string }
+              - { name: description, label: Short description, widget: string }
+              - { name: icon, label: Icon, widget: select, default: dot, options: [{ label: Heart, value: heart }, { label: Dot, value: dot }, { label: Cup, value: cup }, { label: Star, value: star }, { label: Frame, value: frame }, { label: Book, value: book }, { label: Label, value: label }, { label: Leaf, value: leaf }, { label: Percent, value: percent }] }
+
+      - name: labels
+        label: Page labels
+        file: src/data/labels.json
+        format: json
+        description: Titles and small texts on the other pages. Empty fields fall back to sensible defaults.
+        fields:
+          - name: guides
+            label: Guides page
+            widget: object
+            fields:
+              - { name: title, label: Title, widget: string, required: false }
+              - { name: intro, label: Introduction, widget: text, required: false }
+          - name: guide
+            label: City guide pages
+            widget: object
+            collapsed: true
+            fields:
+              - { name: neighbourhoods, label: Neighbourhoods title, widget: string, required: false }
+              - { name: neighbourhoodsText, label: Neighbourhoods text, widget: string, required: false }
+              - { name: day, label: Day route title (city name is added after), widget: string, required: false }
+              - { name: dayText, label: Day route text, widget: string, required: false, hint: "{days} is replaced with the guide's 'Works on' text." }
+              - { name: bringHome, label: Bring home title, widget: string, required: false }
+              - { name: bringHomeText, label: Bring home text, widget: string, required: false, hint: "{city} is replaced with the city name." }
+              - { name: practical, label: Practical title, widget: string, required: false }
+              - { name: practicalText, label: Practical text, widget: string, required: false, hint: "Under the Practical title. {city} becomes the city's name." }
+              - { name: taxFree, label: Tax-free shopping label, widget: string, required: false }
+              - { name: sundays, label: Sundays and opening label, widget: string, required: false }
+              - { name: sales, label: Sales label, widget: string, required: false }
+              - { name: paying, label: Paying label, widget: string, required: false }
+              - { name: beforeYouGo, label: Before you go label, widget: string, required: false }
+              - { name: afterHours, label: After hours label, widget: string, required: false }
+              - { name: moreGuides, label: More guides title, widget: string, required: false }
+              - { name: noDesk, label: Line when a city has no desk, widget: string, required: false }
+              - { name: saveAll, label: Save all button, widget: string, required: false }
+              - { name: viewList, label: View as list link, widget: string, required: false }
+          - name: shop
+            label: Shop pages
+            widget: object
+            collapsed: true
+            fields:
+              - { name: why, label: Why it's here, widget: string, required: false }
+              - { name: lookFor, label: Look out for, widget: string, required: false }
+              - { name: goodToKnow, label: Good to know, widget: string, required: false }
+              - { name: visit, label: Visit, widget: string, required: false }
+              - { name: fromGuide, label: From the guide, widget: string, required: false, hint: "{city} is replaced with the city name." }
+              - { name: readGuide, label: Read the guide button, widget: string, required: false }
+              - { name: hours, label: Opening hours, widget: string, required: false }
+              - { name: where, label: Where, widget: string, required: false }
+              - { name: details, label: Details, widget: string, required: false }
+              - { name: alsoIn, label: Also in, widget: string, required: false, hint: "{city} is replaced with the city name." }
+              - { name: showMore, label: "Link: more branches (More from…)", widget: string, required: false, hint: "Default: Show more. Opens the Addresses page searching for the brand." }
+              - { name: showAll, label: "Link: whole city (Also in…)", widget: string, required: false, hint: "Default: Show all. Opens the city guide." }
+              - { name: goBack, label: Back button (end of page), widget: string, required: false }
+              - { name: goTop, label: To-top button (end of page), widget: string, required: false }
+              - { name: branches, label: Other branches, widget: string, required: false, hint: "Shown when a shop has other branches. {brand} is replaced with the shared name, e.g. More from Papier Peint." }
+          - name: brandStore
+            label: Brand stores (badge, "Good to know" card and the "i" explanation)
+            widget: object
+            collapsed: true
+            hint: "Shown for every shop marked as a Brand store: the badge on its photo, the first card under Good to know, and the note that opens from the small i."
+            fields:
+              - { name: eyebrow, label: Badge name, widget: string, required: false, hint: "Default: Brand store." }
+              - { name: short, label: One-line description, widget: string, required: false, hint: "Under the name on the shop page and first line of the note." }
+              - { name: title, label: Note heading, widget: string, required: false }
+              - { name: why, label: "Why brand stores are included", widget: text, required: false, hint: "The explanation in the note that opens from the i." }
+              - { name: link, label: Link text, widget: string, required: false, hint: "Opens the Addresses page filtered to brand stores." }
+          - name: department
+            label: Department stores (badge text)
+            widget: object
+            collapsed: true
+            fields:
+              - { name: name, label: Name, widget: string, required: false }
+              - { name: desc, label: Description, widget: string, required: false }
+          - name: articles
+            label: Articles page
+            widget: object
+            collapsed: true
+            fields:
+              - { name: title, label: Title, widget: string, required: false }
+              - { name: intro, label: Introduction, widget: text, required: false }
+          - name: addresses
+            label: Addresses page
+            widget: object
+            collapsed: true
+            fields:
+              - { name: title, label: Title, widget: string, required: false }
+              - { name: intro, label: Introduction, widget: string, required: false }
+              - { name: empty, label: When nothing matches, widget: string, required: false }
+          - name: saved
+            label: Saved page
+            widget: object
+            collapsed: true
+            fields:
+              - { name: title, label: Title, widget: string, required: false }
+              - { name: intro, label: Introduction, widget: string, required: false }
+              - { name: empty, label: When nothing is saved, widget: string, required: false }
+              - { name: emptyButton, label: Button, widget: string, required: false }
+          - name: thanks
+            label: Thank-you page (after forms)
+            widget: object
+            collapsed: true
+            fields:
+              - { name: title, label: Title, widget: string, required: false }
+              - { name: text, label: Text, widget: text, required: false }
+              - { name: button, label: Button, widget: string, required: false }
+          - name: notFound
+            label: Page not found
+            widget: object
+            collapsed: true
+            fields:
+              - { name: title, label: Title, widget: string, required: false }
+              - { name: text, label: Text, widget: text, required: false }

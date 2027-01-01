@@ -1,0 +1,54 @@
+{
+  "name": "Atelier Nord",
+  "published": true,
+  "city": "paris",
+  "neighbourhood": "Canal Saint-Martin",
+  "category": "fashion",
+  "categories": [
+    "fashion",
+    "design"
+  ],
+  "price": 3,
+  "address": "1 Example Street, Paris",
+  "lat": 48.8729,
+  "lng": 2.3631,
+  "timezone": "Europe/Paris",
+  "hours": {
+    "mon": null,
+    "tue": "12:00-19:30",
+    "wed": "12:00-19:30",
+    "thu": "12:00-19:30",
+    "fri": "12:00-19:30",
+    "sat": "11:00-19:30",
+    "sun": null
+  },
+  "lede": "A tailor's workshop with the cutting table in the window and ten pieces on the rail.",
+  "description": "This sample is closed on Sunday and Monday, and for a summer break in August. Add dated closures to a shop and the break appears under its hours as it approaches.",
+  "why": "We included it because it shows how a small workshop keeps its own calendar.",
+  "lookFor": [
+    "Chore jackets",
+    "Repairs while you wait"
+  ],
+  "features": [
+    "independent",
+    "emerging",
+    "conscious"
+  ],
+  "tip": null,
+  "website": "https://atelier-nord.example",
+  "instagram": "",
+  "photos": [
+    {
+      "image": "/images/uploads/sample-atelier-nord.jpg"
+    }
+  ],
+  "placeholderHue": 225,
+  "closures": [
+    {
+      "from": "2027-08-01",
+      "to": "2027-08-24",
+      "hours": "",
+      "note": "Summer break"
+    }
+  ]
+}

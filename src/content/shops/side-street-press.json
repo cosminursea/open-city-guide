@@ -1,0 +1,47 @@
+{
+  "name": "Side Street Press",
+  "published": true,
+  "city": "copenhagen",
+  "neighbourhood": "Nørrebro",
+  "category": "books",
+  "categories": [
+    "books",
+    "design"
+  ],
+  "price": 1,
+  "address": "1 Example Street, Copenhagen",
+  "lat": 55.6912,
+  "lng": 12.5498,
+  "timezone": "Europe/Copenhagen",
+  "hours": {
+    "mon": null,
+    "tue": null,
+    "wed": null,
+    "thu": null,
+    "fri": null,
+    "sat": null,
+    "sun": null
+  },
+  "lede": "A risograph press that sells what it prints, when someone is in.",
+  "description": "This sample has hours nobody could confirm. The page says so plainly, and the shop stays out of “open now” counts and planned routes.",
+  "why": "We included it because honest gaps are better than wrong hours.",
+  "lookFor": [
+    "Riso prints",
+    "Zines"
+  ],
+  "features": [
+    "independent",
+    "books",
+    "emerging"
+  ],
+  "tip": null,
+  "website": "https://side-street-press.example",
+  "instagram": "",
+  "photos": [
+    {
+      "image": "/images/uploads/sample-side-street-press.jpg"
+    }
+  ],
+  "placeholderHue": 345,
+  "hoursUnknown": true
+}

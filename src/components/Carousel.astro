@@ -1,0 +1,43 @@
+---
+// A row of cards that slides sideways: swipe on phones, round arrow buttons on wider screens,
+// arrow keys once the row has focus. Phones show one card and part of the next, tablets two and part
+// of the third; desktop shows d cards, plus part of the next one with peek.
+interface Props { label: string; d: number; peek?: boolean; class?: string }
+const { label, d, peek = false, class: cls } = Astro.props;
+---
+<div class:list={["cr", { "cr-peek": peek }, cls]} style={`--cr-d:${d}`} data-cr>
+  <div class="cr-track" role="region" aria-roledescription="carousel" aria-label={label} tabindex="0" data-cr-track><slot /></div>
+  <div class="cr-nav" data-cr-nav hidden>
+    <button type="button" class="cr-btn" data-cr-prev aria-label={`Previous: ${label}`} disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>
+    <button type="button" class="cr-btn" data-cr-next aria-label={`Next: ${label}`}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
+  </div>
+</div>
+<script>
+  // The arrows move one screenful of cards and grey out at either end; they hide when everything fits.
+  const smooth = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+  document.querySelectorAll<HTMLElement>("[data-cr]").forEach((root) => {
+    const track = root.querySelector<HTMLElement>("[data-cr-track]")!;
+    const nav = root.querySelector<HTMLElement>("[data-cr-nav]")!;
+    const prev = root.querySelector<HTMLButtonElement>("[data-cr-prev]")!;
+    const next = root.querySelector<HTMLButtonElement>("[data-cr-next]")!;
+    const page = () => {
+      const items = track.children;
+      if (items.length < 2) return track.clientWidth;
+      const step = (items[1] as HTMLElement).offsetLeft - (items[0] as HTMLElement).offsetLeft;
+      const cs = getComputedStyle(track);
+      const inner = track.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      return Math.max(1, Math.floor((inner + 1) / step + 0.05)) * step;
+    };
+    const sync = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      nav.hidden = max <= 2;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max - 2;
+    };
+    prev.addEventListener("click", () => track.scrollBy({ left: -page(), behavior: smooth() }));
+    next.addEventListener("click", () => track.scrollBy({ left: page(), behavior: smooth() }));
+    track.addEventListener("scroll", sync, { passive: true });
+    new ResizeObserver(sync).observe(track);
+    sync();
+  });
+</script>

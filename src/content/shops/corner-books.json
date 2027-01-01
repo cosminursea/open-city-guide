@@ -1,0 +1,46 @@
+{
+  "name": "Corner Books",
+  "published": true,
+  "city": "paris",
+  "neighbourhood": "Canal Saint-Martin",
+  "category": "books",
+  "categories": [
+    "books"
+  ],
+  "price": 2,
+  "address": "1 Example Street, Paris",
+  "lat": 48.8714,
+  "lng": 2.3655,
+  "timezone": "Europe/Paris",
+  "hours": {
+    "mon": "10:00-13:00,14:00-19:00",
+    "tue": "10:00-13:00,14:00-19:00",
+    "wed": "10:00-13:00,14:00-19:00",
+    "thu": "10:00-13:00,14:00-19:00",
+    "fri": "10:00-13:00,14:00-19:00",
+    "sat": "10:00-19:00",
+    "sun": null
+  },
+  "lede": "Two rooms of secondhand paperbacks and a reading chair nobody wants to leave.",
+  "description": "This sample closes for lunch on weekdays. Two ranges in one day, such as 10:00-13:00,14:00-19:00, are enough for the live status, the hours table and the route planner to follow.",
+  "why": "We included it because lunch closures trip up most directories. Here they just work.",
+  "lookFor": [
+    "Secondhand paperbacks",
+    "City maps",
+    "Small-press poetry"
+  ],
+  "features": [
+    "independent",
+    "books",
+    "exhibitions"
+  ],
+  "tip": "Ring the bell if the door is shut.",
+  "website": "https://corner-books.example",
+  "instagram": "",
+  "photos": [
+    {
+      "image": "/images/uploads/sample-corner-books.jpg"
+    }
+  ],
+  "placeholderHue": 210
+}

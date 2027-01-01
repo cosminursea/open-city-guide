@@ -1,0 +1,47 @@
+---
+// Cookie banner and preferences. The behaviour is in src/scripts/consent.ts; the rules it follows
+// are written at the top of that file. Analytics provider and ID: Site settings → Analytics.
+import { SITE } from "../lib/settings";
+const { provider, id } = SITE.analytics;
+const config = JSON.stringify({ provider, id }).replace(/</g, "\\u003c");
+---
+<div id="guide-consent" data-mode="optin">
+  <script type="application/json" id="guide-consent-config" set:html={config} />
+
+  <section class="cc" data-cc-banner hidden aria-labelledby="cc-title" role="region">
+    <h2 class="cc-title" id="cc-title">Your privacy</h2>
+    <p class="cc-text">
+      <span class="cc-in">We save the shops you choose in your browser. With your OK, we also use analytics to see which pages help, so we can improve the guide. Nothing is sold or used for ads.</span>
+      <span class="cc-out">We use analytics to see which pages help, and your saved shops stay in your browser. Nothing is sold or used for ads. You can opt out at any time.</span>
+    </p>
+    <p class="cc-more"><a href="/privacy/">Read the full privacy policy</a> or <button type="button" class="cc-inline" data-cc="custom">open settings</button>.</p>
+    <div class="cc-btns">
+      <button type="button" class="btn light" data-cc="reject"><span class="cc-in">Reject</span><span class="cc-out">Opt out</span></button>
+      <button type="button" class="btn" data-cc="accept"><span class="cc-in">Accept</span><span class="cc-out">Got it</span></button>
+    </div>
+  </section>
+
+  <dialog class="cc-dialog" data-cc-prefs aria-labelledby="cc-ptitle">
+    <div class="cc-pbody">
+      <div class="cc-phead"><h2 class="cc-title" id="cc-ptitle">Privacy choices</h2><button type="button" class="cc-x" data-cc="close" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
+      <p class="cc-text">Choose what this site may store on your device. You can change this at any time from “Cookie settings” in the footer.</p>
+
+      <div class="cc-row">
+        <div><div class="cc-rt">Essential and saved shops</div><p class="small">Remembers your saved shops and list or map view, and your choice here. Needed for the site to do what you ask, so always on. It never leaves your browser.</p></div>
+        <span class="cc-on">Always on</span>
+      </div>
+      <div class="cc-row">
+        <div><label class="cc-rt" for="cc-analytics">Analytics</label><p class="small">Counts visits and which pages are read, so we can improve the guide. {provider === "none" || !id ? "No analytics are currently running." : "Anonymous, never used for ads."}</p></div>
+        <label class="cc-switch"><input type="checkbox" id="cc-analytics" data-cc-analytics /><span aria-hidden="true"></span></label>
+      </div>
+
+      <div class="cc-btns">
+        <button type="button" class="btn light" data-cc="reject">Reject all</button>
+        <button type="button" class="btn light" data-cc="accept">Accept all</button>
+        <button type="button" class="btn" data-cc="save">Save choices</button>
+      </div>
+      <p class="cc-more"><a href="/privacy/">Read the full privacy and cookie policy</a></p>
+    </div>
+  </dialog>
+</div>
+<script>import "../scripts/consent.ts";</script>

@@ -1,0 +1,80 @@
+{
+  "categories": [
+    {
+      "key": "fashion",
+      "label": "Fashion"
+    },
+    {
+      "key": "design",
+      "label": "Design & objects"
+    },
+    {
+      "key": "lifestyle",
+      "label": "Lifestyle"
+    },
+    {
+      "key": "beauty",
+      "label": "Beauty & scent"
+    },
+    {
+      "key": "books",
+      "label": "Bookshop"
+    }
+  ],
+  "features": [
+    {
+      "key": "lgbtq",
+      "name": "LGBTQ+ focus",
+      "description": "Centres LGBTQ+ culture, books or community",
+      "icon": "heart"
+    },
+    {
+      "key": "independent",
+      "name": "Independent",
+      "description": "Owner-run, not part of a retail group",
+      "icon": "dot"
+    },
+    {
+      "key": "cafe",
+      "name": "Café inside",
+      "description": "Coffee or food on site, good for a pause",
+      "icon": "cup"
+    },
+    {
+      "key": "emerging",
+      "name": "Emerging designers",
+      "description": "Stocks names you won't find elsewhere yet",
+      "icon": "star"
+    },
+    {
+      "key": "exhibitions",
+      "name": "Exhibitions",
+      "description": "Hosts rotating art or design shows",
+      "icon": "frame"
+    },
+    {
+      "key": "books",
+      "name": "Books & print",
+      "description": "A real selection of books and magazines",
+      "icon": "book"
+    },
+    {
+      "key": "ownlabel",
+      "name": "Own label",
+      "description": "Sells products under the store's own name",
+      "icon": "label"
+    },
+    {
+      "key": "conscious",
+      "name": "Conscious sourcing",
+      "description": "Prioritises responsibly made products",
+      "icon": "leaf"
+    },
+    {
+      "key": "taxfree",
+      "name": "Tax-free shopping",
+      "description": "Refund forms available for eligible visitors",
+      "icon": "percent"
+    }
+  ]
+}

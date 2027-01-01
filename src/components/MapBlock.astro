@@ -1,0 +1,31 @@
+---
+// Interactive monochrome map (MapLibre + OpenFreeMap / OpenStreetMap), loaded when it scrolls
+// near the viewport. The buttons hand off to the visitor's own maps app for directions.
+import type { Shop } from "../lib/util";
+interface Props { shop: Shop }
+const { shop } = Astro.props;
+const d = shop.data;
+const q = encodeURIComponent(`${d.name}, ${d.address}`);
+---
+<div class="map" data-map data-lat={d.lat} data-lng={d.lng} role="region" aria-label={`Map showing ${d.name} in ${d.neighbourhood}`}>
+  <div class="map-canvas"></div>
+  <span class="map-coords">{Math.abs(d.lat).toFixed(4)}° {d.lat < 0 ? "S" : "N"}, {Math.abs(d.lng).toFixed(4)}° {d.lng < 0 ? "W" : "E"}</span>
+</div>
+<div class="btns">
+  <a class="btn sm light" target="_blank" rel="noopener" href={`https://www.google.com/maps/search/?api=1&query=${q}`}>Google Maps<span class="vh"> (opens in a new tab)</span></a>
+  <a class="btn sm light" target="_blank" rel="noopener" href={`https://maps.apple.com/?q=${encodeURIComponent(d.name)}&ll=${d.lat},${d.lng}`}>Apple Maps<span class="vh"> (opens in a new tab)</span></a>
+</div>
+
+<script>
+  const els = document.querySelectorAll<HTMLElement>("[data-map]");
+  if (els.length) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        import("../scripts/map.ts").then((m) => m.mountMap(e.target as HTMLElement));
+      }
+    }, { rootMargin: "400px" });
+    els.forEach((el) => io.observe(el));
+  }
+</script>

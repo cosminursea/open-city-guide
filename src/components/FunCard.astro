@@ -1,0 +1,13 @@
+---
+// A full-width bordered card with a turning postmark: used for the newsletter and "Know a shop?".
+interface Props { id: string; kicker: string; title: string; text?: string; stamp: string; tone?: "cool" | "warm"; wide?: boolean }
+const { id, kicker, title, text, stamp, tone = "cool", wide = true } = Astro.props;
+---
+<div class={`panel news tone-${tone}${wide ? " news-wide" : ""}`}>
+  <svg class="news-stamp" viewBox="0 0 120 120" aria-hidden="true"><defs><path id={`np-${id}`} d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0"/></defs><circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="1"/><text font-size="10.5" letter-spacing="3.2" fill="currentColor"><textPath href={`#np-${id}`}>{stamp}</textPath></text><path d="M44 50h32a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H44a4 4 0 0 1-4-4V54a4 4 0 0 1 4-4zm-3 5l19 12 19-12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+  <div class="news-copy">
+    <span class="label news-kicker">{kicker}</span>
+    <h2 class="news-h">{title}</h2>{text && <p class="news-p">{text}</p>}
+  </div>
+  <div class="news-action"><slot /></div>
+</div>

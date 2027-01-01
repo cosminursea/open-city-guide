@@ -1,0 +1,24 @@
+{
+  "published": true,
+  "kicker": "Reading",
+  "title": "Three shops for readers",
+  "dek": "A sample article: a title, a short introduction and a list of shops from any city.",
+  "order": 1,
+  "cover": "/images/uploads/sample-corner-books.jpg",
+  "intro": "Articles pull shops together by theme. Each one links to its page, and a shop you hide drops out of the article by itself.",
+  "items": [
+    {
+      "shop": "corner-books",
+      "note": "For the reading chair."
+    },
+    {
+      "shop": "livraria-do-largo",
+      "note": "For the ladder on rails."
+    },
+    {
+      "shop": "side-street-press",
+      "note": "For whatever came off the press this week."
+    }
+  ],
+  "outro": null
+}

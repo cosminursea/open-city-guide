@@ -1,0 +1,51 @@
+---
+import Ph from "./Ph.astro";
+import SaveButton from "./SaveButton.astro";
+import OpenStatus from "./OpenStatus.astro";
+import { categoryLabel } from "../lib/settings";
+import { BRAND_STORE } from "../lib/store";
+import { addressesLink, coverCredit, coverSrc, shopUrl, type Shop } from "../lib/util";
+// eager: the card is in the first screenful, so its photo loads straight away (see Ph).
+interface Props { shop: Shop; cols?: string; meta?: string; eager?: boolean }
+const { shop, cols = "m-6 t-4 d-3", meta, eager = false } = Astro.props;
+const d = shop.data, url = shopUrl(shop);
+---
+<article class={`card ${cols}`} data-shop-photo={shop.id}>
+  <div class="card-img">
+    <a href={url} tabindex="-1" aria-hidden="true"><Ph caption={d.name} ratio="r-port" hue={d.placeholderHue} src={coverSrc(shop)} credit={coverCredit(shop)} alt="" eager={eager} /></a>
+    <span class="frost tl"><OpenStatus slug={shop.id} /></span>
+    {d.storeType === "brandStore" && (
+      <div class="bs-badge">
+        <details data-bs-badge>
+          <summary><svg viewBox="0 0 16 16" aria-hidden="true" set:html={BRAND_STORE.icon} />{BRAND_STORE.eyebrow}<svg class="bs-i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.2v3.6M8 5v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="vh"> (what is this?)</span></summary>
+          <div class="bs-pop" role="note"><b>{BRAND_STORE.title}</b><p>{BRAND_STORE.short}</p><p>{BRAND_STORE.why}</p><a href={addressesLink({ type: "brandStore" })}>{BRAND_STORE.link}<span aria-hidden="true"> →</span></a></div>
+        </details>
+      </div>
+    )}
+  </div>
+  <div class="card-body">
+    <div><a href={url} class="card-title" title={d.name}>{d.name}</a><div class="card-meta">{meta ?? `${categoryLabel(d.category)}, ${d.neighbourhood}`}</div></div>
+    <SaveButton slug={shop.id} name={d.name} />
+  </div>
+</article>
+<script>
+  // One brand-store note open at a time; a click elsewhere or Escape closes it.
+  const all = () => document.querySelectorAll<HTMLDetailsElement>("[data-bs-badge][open]");
+  // Keep the note inside the screen, whichever column the card is in.
+  document.addEventListener("toggle", (e) => {
+    const d = e.target as HTMLDetailsElement, pop = d.querySelector<HTMLElement>(".bs-pop"); if (!pop || !d.open) return;
+    pop.style.left = "0"; pop.style.position = pop.style.bottom = "";
+    // In a sliding row the note would be cut off by the row's edges, so it floats over the page instead.
+    const inRow = d.closest(".cr-track"), sum = d.querySelector("summary")!.getBoundingClientRect();
+    if (inRow) { pop.style.position = "fixed"; pop.style.bottom = `${innerHeight - sum.top + 8}px`; pop.style.left = `${sum.left}px`; }
+    const r = pop.getBoundingClientRect(), m = 12;
+    const shift = r.right > innerWidth - m ? innerWidth - m - r.right : r.left < m ? m - r.left : 0;
+    pop.style.left = `${(inRow ? sum.left : 0) + shift}px`;
+  }, true);
+  // A floating note stays put while the row or page moves, so moving closes it.
+  const closeAll = () => all().forEach((d) => { if (d.closest(".cr-track")) d.open = false; });
+  addEventListener("scroll", closeAll, { passive: true });
+  document.querySelectorAll(".cr-track").forEach((t) => t.addEventListener("scroll", closeAll, { passive: true }));
+  document.addEventListener("click", (e) => { const t = e.target as Element; all().forEach((d) => { if (!d.contains(t)) d.open = false; }); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") all().forEach((d) => (d.open = false)); });
+</script>

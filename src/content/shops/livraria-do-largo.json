@@ -1,0 +1,44 @@
+{
+  "name": "Livraria do Largo",
+  "published": true,
+  "city": "lisbon",
+  "neighbourhood": "Chiado",
+  "category": "books",
+  "categories": [
+    "books"
+  ],
+  "price": 2,
+  "address": "1 Example Street, Lisbon",
+  "lat": 38.7119,
+  "lng": -9.1434,
+  "timezone": "Europe/Lisbon",
+  "hours": {
+    "mon": "10:00-20:00",
+    "tue": "10:00-20:00",
+    "wed": "10:00-20:00",
+    "thu": "10:00-20:00",
+    "fri": "10:00-20:00",
+    "sat": "10:00-20:00",
+    "sun": "14:00-19:00"
+  },
+  "lede": "A narrow bookshop with a ladder on rails and a good English shelf.",
+  "description": "A sample bookshop, open on Sunday afternoon.",
+  "why": "We included it because every city guide should start with a bookshop.",
+  "lookFor": [
+    "Poetry in translation",
+    "Old postcards"
+  ],
+  "features": [
+    "independent",
+    "books"
+  ],
+  "tip": null,
+  "website": "https://livraria-do-largo.example",
+  "instagram": "",
+  "photos": [
+    {
+      "image": "/images/uploads/sample-livraria-do-largo.jpg"
+    }
+  ],
+  "placeholderHue": 25
+}

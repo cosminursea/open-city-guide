@@ -1,0 +1,63 @@
+{
+  "name": "Copenhagen",
+  "published": true,
+  "country": "Denmark",
+  "timezone": "Europe/Copenhagen",
+  "order": 2,
+  "updated": "January 2027",
+  "desk": null,
+  "intro": "A sample guide to a city best seen by bicycle. The five shops below are invented, and one of them has hours nobody could confirm.",
+  "short": "A sample guide by bicycle.",
+  "cover": null,
+  "neighbourhoods": [
+    {
+      "name": "Indre By",
+      "line": "The old centre, all within ten minutes' walk."
+    },
+    {
+      "name": "Nørrebro",
+      "line": "Younger and cheaper."
+    },
+    {
+      "name": "Vesterbro",
+      "line": "Coffee first, shops second."
+    }
+  ],
+  "day": {
+    "note": "Monday to Saturday",
+    "stops": [
+      {
+        "time": "10:00",
+        "shop": "havn-studio",
+        "title": "",
+        "text": "The kiln is opened first thing."
+      },
+      {
+        "time": "11:30",
+        "shop": "nord-wool",
+        "title": "",
+        "text": "Two streets away."
+      },
+      {
+        "time": "14:00",
+        "shop": "lantern",
+        "title": "",
+        "text": "Across the lakes."
+      }
+    ]
+  },
+  "bringHome": [
+    {
+      "item": "A pair of stoneware cups",
+      "shop": "havn-studio",
+      "photo": "/images/uploads/sample-havn-studio.jpg"
+    },
+    {
+      "item": "A beeswax candle",
+      "shop": "lantern",
+      "photo": "/images/uploads/sample-lantern.jpg"
+    }
+  ],
+  "afterHours": "Sample text for the evening.",
+  "tip": "Sample text: many small shops close at 16:00 on Saturday."
+}

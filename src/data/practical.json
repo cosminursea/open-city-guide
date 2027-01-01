@@ -1,0 +1,140 @@
+{
+  "intro": "Tax-free shopping is for visitors who live outside the EU; in Switzerland and Norway, for anyone who lives outside the country. Ask for the form at the till, show your passport, and have it stamped at the airport on the way out, before you check in your bags.",
+  "checked": "October 2026",
+  "countries": [
+    {
+      "country": "France",
+      "taxFree": "From €100.01 spent in one shop on one day. Validate the form at a PABLO kiosk at the airport, before security.",
+      "sundays": "Most shops close on Sunday, and many independents on Monday too. Tourist zones are the exception.",
+      "sales": "Winter sales start on the second Wednesday of January, summer sales on the last Wednesday of June, each for four weeks.",
+      "paying": "Cards are taken almost everywhere, contactless included. Some small shops set a minimum for cards."
+    },
+    {
+      "country": "Netherlands",
+      "taxFree": "From €50 on one receipt. Get the form stamped by customs at the airport.",
+      "sundays": "City centres open on Sunday, usually from noon. Many shops open late on Monday, around 13:00.",
+      "sales": "Sales run through January and July, without fixed dates.",
+      "paying": "Debit cards rule. A few small shops still take only debit, not credit; some no longer take cash."
+    },
+    {
+      "country": "Belgium",
+      "taxFree": "From €125.01 in one shop on one day. Get the form stamped by customs at the airport.",
+      "sundays": "Most shops close on Sunday, outside the tourist centres and the odd shopping Sunday.",
+      "sales": "Sales start on 3 January and 1 July and run for a month.",
+      "paying": "Cards are taken almost everywhere. Keep a little cash for markets."
+    },
+    {
+      "country": "Germany",
+      "taxFree": "From €50.01 on one receipt. Get the form stamped by customs at the airport, with the goods unused and to hand.",
+      "sundays": "Shops close on Sunday by law, apart from a few announced shopping Sundays a year. Saturday is the busy day.",
+      "sales": "End-of-season sales come in late January and late July, without fixed dates.",
+      "paying": "Cash is still common. Most shops take cards now, but small ones may not, or only above a minimum."
+    },
+    {
+      "country": "Austria",
+      "taxFree": "From €75.01 in one shop on one day. Get the form stamped at the airport.",
+      "sundays": "Shops close on Sunday, and many close early on Saturday afternoon.",
+      "sales": "Sales run from early January and early July.",
+      "paying": "Cards are widely taken, but carry some cash: a few small shops still prefer it."
+    },
+    {
+      "country": "Switzerland",
+      "taxFree": "From CHF 300 in one shop on one day, for visitors who live outside Switzerland. Get the form stamped by customs as you leave.",
+      "sundays": "Shops close on Sunday, apart from stations and the airport.",
+      "sales": "Sales run in January and July.",
+      "paying": "Swiss francs. Cards are taken almost everywhere; some shops accept euros and give change in francs."
+    },
+    {
+      "country": "Norway",
+      "taxFree": "From NOK 315 in one shop, for visitors who live outside Norway. Keep the goods sealed and claim the refund as you leave.",
+      "sundays": "Shops close on Sunday by law, apart from small grocers and the odd exception.",
+      "sales": "Sales run after Christmas into January, and in July.",
+      "paying": "Almost cashless: cards and phones everywhere, and some shops take no cash at all."
+    },
+    {
+      "country": "Denmark",
+      "taxFree": "From DKK 300 in one shop. Get the form stamped at the airport before check-in.",
+      "sundays": "Many shops in the centre open on Sunday, usually for shorter hours.",
+      "sales": "Big sales run after Christmas into January, and from late June.",
+      "paying": "Almost cashless: cards and phones everywhere, and some shops take no cash at all."
+    },
+    {
+      "country": "Sweden",
+      "taxFree": "From SEK 200 in one shop on one day. Get the form stamped at the airport.",
+      "sundays": "Shops open on Sunday, usually from noon to late afternoon.",
+      "sales": "The big sale, mellandagsrea, starts on 27 December. Summer sales follow Midsummer.",
+      "paying": "Almost cashless: cards and phones everywhere, and many shops take no cash at all."
+    },
+    {
+      "country": "Finland",
+      "taxFree": "From €40 in one shop. Get the form stamped at the airport.",
+      "sundays": "Shops open on Sunday, often from noon.",
+      "sales": "Sales run after Christmas into January, and in July.",
+      "paying": "Cards are taken almost everywhere, and cash is rare."
+    },
+    {
+      "country": "United Kingdom",
+      "taxFree": "There is no tax-free shopping for visitors in Great Britain: VAT refunds ended in 2021. Some shops ship abroad VAT-free instead, so ask.",
+      "sundays": "Larger shops may open for six hours on Sunday, usually 11:00 or 12:00 to 17:00 or 18:00. Small shops set their own hours.",
+      "sales": "The big sales start on Boxing Day, 26 December. Summer sales start in late June.",
+      "paying": "Cards and phones everywhere. A growing number of shops take no cash.",
+      "noTaxFree": true
+    },
+    {
+      "country": "Ireland",
+      "taxFree": "Tax-free shopping is offered by many shops, through refund operators. Ask at the till for the form and the minimum spend.",
+      "sundays": "Shops open on Sunday, usually from noon to 18:00.",
+      "sales": "Sales start on St Stephen's Day, 26 December, and again in July.",
+      "paying": "Cards and phones everywhere."
+    },
+    {
+      "country": "Spain",
+      "taxFree": "There's no minimum spend. The form is electronic (DIVA): validate it at a kiosk at the airport.",
+      "sundays": "Sunday opening depends on the city. Many shops close for lunch, roughly 14:00 to 17:00, and stay open late.",
+      "sales": "Rebajas start on 7 January and 1 July.",
+      "paying": "Cards are taken almost everywhere. Have your passport or ID to hand: some shops ask to see it."
+    },
+    {
+      "country": "Italy",
+      "taxFree": "From €70.01 in one shop. The form is electronic: validate it at customs at the airport.",
+      "sundays": "Shops in city centres usually open on Sunday, often from late morning. Smaller ones may close for lunch on weekdays.",
+      "sales": "Saldi start in early January and early July; the dates are set by each region.",
+      "paying": "Shops must take cards by law, but small ones may still prefer cash for small amounts."
+    },
+    {
+      "country": "Portugal",
+      "taxFree": "Many shops offer tax-free shopping through refund operators. Ask at the till for the form and the minimum spend, and validate it at the airport.",
+      "sundays": "Most shops in the centre open on Sunday, some for shorter hours.",
+      "sales": "Saldos run from late December into February, and from July into August.",
+      "paying": "Cards are taken almost everywhere. Some small shops take only Portuguese debit cards or cash."
+    },
+    {
+      "country": "Greece",
+      "taxFree": "From €50 on one receipt. Get the form stamped by customs at the airport.",
+      "sundays": "Most shops close on Sunday, apart from the tourist centre. Many keep split hours on Tuesday, Thursday and Friday, closing in the afternoon and opening again in the evening.",
+      "sales": "Sales start on the second Monday of January and of July.",
+      "paying": "Cards are taken almost everywhere, and shops must offer card payment by law."
+    },
+    {
+      "country": "Romania",
+      "taxFree": "Tax-free shopping is offered by some shops. Ask at the till for the form and the minimum spend, and get it stamped at the airport.",
+      "sundays": "Shops open on Sunday, often for shorter hours.",
+      "sales": "Sales run in January and July.",
+      "paying": "Lei. Cards are taken widely; keep some cash for small shops and markets."
+    },
+    {
+      "country": "Hungary",
+      "taxFree": "Tax-free shopping is offered by some shops. Ask at the till for the form and the minimum spend, and get it stamped at the airport.",
+      "sundays": "Many shops open on Sunday, often for shorter hours.",
+      "sales": "Sales run in January and July.",
+      "paying": "Forints. Cards are taken widely; keep some cash for small shops and markets."
+    },
+    {
+      "country": "Czechia",
+      "taxFree": "From CZK 2,001 in one shop on one day. Get the form stamped by customs at the airport.",
+      "sundays": "Most shops in the centre open on Sunday.",
+      "sales": "Sales run in January and July.",
+      "paying": "Czech crowns. Cards are taken widely; avoid paying in euros, the rate is poor."
+    }
+  ]
+}

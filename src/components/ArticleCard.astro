@@ -1,0 +1,8 @@
+---
+import Ph from "./Ph.astro";
+import type { Edit, Shop } from "../lib/content";
+interface Props { edit: Edit; shop?: Shop; cols?: string; heading?: "h2" | "h3" }
+const { edit: e, shop, cols = "d-6 t-6", heading: H = "h3" } = Astro.props;
+---
+<a class={`edit-card ${cols}`} href={`/edits/${e.id}/`}><Ph caption={e.data.title} ratio="r-land" hue={shop?.data.placeholderHue ?? 30} src={e.data.cover} credit={e.data.coverCredit} alt="" />
+  <span class="label">{e.data.kicker}, {e.data.items.length} addresses</span><H class="h3">{e.data.title}</H><p>{e.data.dek}</p></a>

@@ -1,0 +1,44 @@
+{
+  "name": "Lantern Vesterbro",
+  "published": true,
+  "city": "copenhagen",
+  "neighbourhood": "Vesterbro",
+  "category": "lifestyle",
+  "categories": [
+    "lifestyle"
+  ],
+  "price": 2,
+  "address": "1 Example Street, Copenhagen",
+  "lat": 55.6689,
+  "lng": 12.5482,
+  "timezone": "Europe/Copenhagen",
+  "hours": {
+    "mon": "11:00-18:00",
+    "tue": "11:00-18:00",
+    "wed": "11:00-18:00",
+    "thu": "11:00-18:00",
+    "fri": "11:00-18:00",
+    "sat": "10:00-16:00",
+    "sun": null
+  },
+  "lede": "The second Lantern, with a coffee bar where the counter used to be.",
+  "description": "A sample second branch. Open the page and you will find the first shop under “More from Lantern”.",
+  "why": "We included it because the two branches are different enough to visit both.",
+  "lookFor": [
+    "Paper lamps",
+    "Filter coffee"
+  ],
+  "features": [
+    "independent",
+    "cafe"
+  ],
+  "tip": null,
+  "website": "https://lantern.example",
+  "instagram": "",
+  "photos": [
+    {
+      "image": "/images/uploads/sample-lantern-vesterbro.jpg"
+    }
+  ],
+  "placeholderHue": 30
+}

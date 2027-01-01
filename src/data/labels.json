@@ -1,0 +1,73 @@
+{
+  "guides": {
+    "title": "Guides",
+    "intro": "Each city is organised by neighbourhood, with a day route, things worth bringing home and the practical details."
+  },
+  "guide": {
+    "neighbourhoods": "Neighbourhoods",
+    "neighbourhoodsText": "Navigate by area, not by list. Each is a relaxed half day.",
+    "day": "A day in",
+    "dayText": "A route that works {days}, in order.",
+    "bringHome": "Bring home",
+    "bringHomeText": "What we pack from {city}.",
+    "practical": "Practical",
+    "beforeYouGo": "Before you go",
+    "afterHours": "After hours",
+    "moreGuides": "More guides",
+    "noDesk": "",
+    "saveAll": "Save all",
+    "viewList": "View as a list"
+  },
+  "shop": {
+    "why": "Why it's here",
+    "lookFor": "Look out for",
+    "goodToKnow": "Good to know",
+    "visit": "Visit",
+    "fromGuide": "From the {city} guide",
+    "readGuide": "Read the guide",
+    "hours": "Opening hours",
+    "where": "Where",
+    "details": "Details",
+    "alsoIn": "Also in {city}",
+    "branches": "More from {brand}",
+    "showMore": "Show more",
+    "showAll": "Show all",
+    "goBack": "Go back",
+    "goTop": "Go to top"
+  },
+  "addresses": {
+    "title": "Addresses",
+    "intro": "Every shop in every guide, in one place.",
+    "empty": "Nothing matches all of these. Remove a filter, or start again."
+  },
+  "saved": {
+    "title": "Saved",
+    "intro": "Grouped by city so each works as a trip list. Your list stays in this browser.",
+    "empty": "Nothing saved yet. Save addresses from any guide to build a list for the next trip.",
+    "emptyButton": "Browse the guides"
+  },
+  "thanks": {
+    "title": "Thank you",
+    "text": "Received. We'll take a look.",
+    "button": "Back to the guide"
+  },
+  "notFound": {
+    "title": "This address has moved on",
+    "text": "The page you were looking for isn't here. The shop may have closed, or the link may be out of date."
+  },
+  "articles": {
+    "title": "Articles",
+    "intro": "Walks, essays and short routes across the guides."
+  },
+  "brandStore": {
+    "eyebrow": "Brand store",
+    "title": "The brand's own shop",
+    "short": "Run by the brand itself, usually one of several.",
+    "why": "We include a brand store when the shop is worth a visit in its own right: the space, the full range, or the way it is presented, not only the product.",
+    "link": "See all brand stores"
+  },
+  "department": {
+    "name": "Department store",
+    "desc": "Many brands under one roof"
+  }
+}

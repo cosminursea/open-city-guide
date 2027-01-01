@@ -1,0 +1,45 @@
+{
+  "name": "Maison Cèdre",
+  "published": true,
+  "city": "paris",
+  "neighbourhood": "Le Marais",
+  "category": "beauty",
+  "categories": [
+    "beauty"
+  ],
+  "price": 4,
+  "address": "1 Example Street, Paris",
+  "lat": 48.8573,
+  "lng": 2.3598,
+  "timezone": "Europe/Paris",
+  "hours": {
+    "mon": "10:30-19:30",
+    "tue": "10:30-19:30",
+    "wed": "10:30-19:30",
+    "thu": "10:30-19:30",
+    "fri": "10:30-19:30",
+    "sat": "10:30-20:00",
+    "sun": "12:00-19:00"
+  },
+  "lede": "A brand's own perfume counter, built around one long cedar table.",
+  "description": "This sample is marked as a brand store. Brand stores carry a badge, have their own filter on the Addresses page and are never ranked above the independents.",
+  "why": "We included it because readers deserve to know when a brand runs the shop.",
+  "lookFor": [
+    "Cedar and fig",
+    "Refill bar"
+  ],
+  "features": [
+    "ownlabel",
+    "taxfree"
+  ],
+  "tip": null,
+  "website": "https://maison-cedre.example",
+  "instagram": "",
+  "photos": [
+    {
+      "image": "/images/uploads/sample-maison-cedre.jpg"
+    }
+  ],
+  "placeholderHue": 95,
+  "storeType": "brandStore"
+}

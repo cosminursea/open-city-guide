@@ -1,0 +1,112 @@
+---
+import Base from "../../layouts/Base.astro";
+import Ph from "../../components/Ph.astro";
+import PointsMap from "../../components/PointsMap.astro";
+import ShopCard from "../../components/ShopCard.astro";
+import GuideCard from "../../components/GuideCard.astro";
+import SecHead from "../../components/SecHead.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import { getAll, getGuides } from "../../lib/content";
+import { LABELS, SITE, PRACTICAL, PRACTICAL_KEYS, fill, categoryLabel, practicalFor } from "../../lib/settings";
+import { addressesLink, cityHue, coverSrc, shopUrl } from "../../lib/util";
+import { ogGuide } from "../../lib/og";
+import { guideDate } from "../../lib/meta";
+import { PRACTICAL_ICONS } from "../../lib/practical-icons";
+import { thumbUrl } from "../../lib/thumbs";
+
+export async function getStaticPaths() {
+  const guides = await getGuides();
+  return guides.map((g) => ({ params: { city: g.id }, props: { guide: g } }));
+}
+const { guide } = Astro.props;
+const g = guide.data;
+const { shopById: byId, cityShops, listed, listedGuides } = await getAll();
+const shops = cityShops(guide.id);
+// Below the publishing threshold: the page builds, but stays off the lists and out of search engines.
+const unlisted = !listed.has(guide.id);
+const count = (c: string) => cityShops(c).length;
+const L = LABELS.guide;
+const dayStops = (g.day?.stops ?? []).filter((st) => st.time || st.text);
+const bring = g.bringHome.filter((b) => byId[b.shop]);
+const known = g.neighbourhoods.map((h) => h.name);
+const extra = shops.filter((s) => !known.includes(s.data.neighbourhood));
+const hoods = [...g.neighbourhoods, ...(extra.length ? [{ name: "Elsewhere", line: "Worth the detour." }] : [])]
+  .map((h) => ({ ...h, shops: h.name === "Elsewhere" ? extra : shops.filter((s) => s.data.neighbourhood === h.name) }))
+  .filter((h) => h.shops.length);
+const practical = practicalFor(g.country, g.practical);
+const practicalKeys = PRACTICAL_KEYS.filter((k) => practical[k]);
+// One card each, with its icon: the country's practicalities, then the guide's own two notes.
+const cards = [
+  ...practicalKeys.map((k) => ({ title: L[k], text: practical[k], icon: PRACTICAL_ICONS[k] })),
+  ...(g.tip ? [{ title: L.beforeYouGo, text: g.tip, icon: PRACTICAL_ICONS.beforeYouGo }] : []),
+  ...(g.afterHours ? [{ title: L.afterHours, text: g.afterHours, icon: PRACTICAL_ICONS.afterHours }] : []),
+];
+const hasPractical = cards.length > 0;
+const tabs = [hoods.length && ["g-hoods", L.neighbourhoods], dayStops.length && ["g-day", `${L.day} ${g.name}`], bring.length && ["g-buy", L.bringHome], hasPractical && ["g-practical", L.practical]].filter(Boolean) as string[][];
+const deskLine = [g.desk || L.noDesk, g.updated && `Updated ${g.updated}.`].filter(Boolean).join(" ");
+const points = await Promise.all(shops.map(async (s) => ({
+  kind: "shop" as const, id: s.id, name: s.data.name, url: shopUrl(s), lat: s.data.lat, lng: s.data.lng,
+  label: `${categoryLabel(s.data.category)}, ${s.data.neighbourhood}`, address: s.data.address, photo: await thumbUrl(coverSrc(s)), hue: s.data.placeholderHue,
+})));
+const more = listedGuides.filter((x) => x.id !== guide.id).slice(0, 4);
+const itemList = {
+  "@context": "https://schema.org", "@type": "ItemList", name: `${g.name}: the ${SITE.name} guide`, numberOfItems: shops.length,
+  itemListElement: shops.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.data.name, url: new URL(shopUrl(s), SITE.url).toString() })),
+};
+---
+<Base title={g.name} description={g.short ?? g.intro} og={ogGuide(guide.id)} ogAlt={`${g.name}, ${g.country}: the city guide`} noindex={unlisted} jsonLd={itemList} article updated={guideDate(guide)}>
+  <div class="wrap">
+    <Crumbs items={[{ label: "Guides", url: "/guides/" }, { label: g.name }]} />
+    {points.length > 0
+      ? <PointsMap points={points} label={`Map of the ${points.length} shops in the ${g.name} guide`} />
+      : <Ph caption={`${g.name}, guide cover`} ratio="r-wide" hue={cityHue(g.name)} src={g.cover} credit={g.coverCredit} eager art={guide.id} />}
+    <div class="g lead-text">
+      <div class="d-6 t-12"><span class="label">{g.country}</span>{unlisted && <span class="tag-new">First addresses, more coming</span>}<h1 class="display" style="margin-top:8px">{g.name}</h1>
+        <div class="g-meta small"><span><b>{shops.length}</b> addresses</span><span data-live><template><b data-open-count={guide.id}></b> open now</template></span><span data-live><template><b data-local-time={g.timezone}></b> local time</template></span></div></div>
+      <div class="d-6 t-12"><p class="lede">{g.intro}</p><p class="small" style="margin-top:14px">{deskLine}</p>
+        <div class="btns" style="margin-top:20px">
+          {shops.length > 0 && <button class="btn" data-save-many={shops.map((s) => s.id).join(",")} data-label={`${L.saveAll} ${shops.length}`}>{L.saveAll} {shops.length}</button>}
+          <a class="lnk" href={addressesLink({ city: guide.id, view: "list" })}>{L.viewList}</a></div></div>
+    </div>
+  </div>
+  {tabs.length > 1 && <nav class="tabs" aria-label="Guide sections"><div class="wrap">{tabs.map(([id, l], i) => <button data-goto={id} aria-current={i === 0 ? "true" : undefined}>{l}</button>)}</div></nav>}
+  <div class="wrap">
+    {hoods.length > 0 && <section class="gsec sec" id="g-hoods">
+      <SecHead title={L.neighbourhoods} sub={L.neighbourhoodsText} />
+      {hoods.map((h) => (
+        <div class="hood"><div class="g hood-head"><h3 class="h3 d-3 t-4">{h.name}</h3><p class="d-6 t-8 muted">{h.line}</p></div>
+          <div class="g">{h.shops.map((s) => <ShopCard shop={s} />)}</div></div>
+      ))}
+    </section>}
+    {dayStops.length > 0 && (
+      <section class="gsec sec" id="g-day">
+        <SecHead title={`${L.day} ${g.name}`} sub={g.day?.note ? fill(L.dayText, { days: g.day.note.toLowerCase(), city: g.name }) : ""} />
+        <ol class="day">{dayStops.map((st) => (
+          <li class="g tight"><time class="d-2 t-3">{st.time}</time>
+            <div class="d-4 t-9">{st.shop && byId[st.shop] ? <a class="nm" href={shopUrl(byId[st.shop])}>{byId[st.shop].data.name}</a> : <span class="nm">{st.title || "Lunch"}</span>}</div>
+            <p class="d-6 t-12">{st.text}</p></li>
+        ))}</ol>
+      </section>
+    )}
+    {bring.length > 0 && (
+      <section class="gsec sec" id="g-buy">
+        <SecHead title={L.bringHome} sub={fill(L.bringHomeText, { city: g.name })} />
+        <div class="g">{bring.map((b) => { const s = byId[b.shop]; return (
+          <a class="m-6 t-3 d-3" href={shopUrl(s)}><Ph caption={b.item} ratio="r-sq" hue={s.data.placeholderHue} src={b.photo} credit={b.photoCredit} /><div class="buy-t">{b.item}</div><div class="small">{s.data.name}</div></a>
+        ); })}</div>
+      </section>
+    )}
+    {hasPractical && <section class="gsec sec" id="g-practical">
+      <SecHead title={L.practical} sub={practicalKeys.length ? fill(L.practicalText, { city: g.name }) : ""} />
+      <div class="g tight pcards">
+        {cards.map((c) => <div class="m-6 t-6 d-4"><div class="pcard"><svg class="pcard-i" viewBox="0 0 24 24" aria-hidden="true" set:html={c.icon} /><h3 class="pcard-t">{c.title}</h3><p>{c.text}</p><span class="pcard-more" aria-hidden="true">More</span></div></div>)}
+      </div>
+      {practicalKeys.length > 0 && (PRACTICAL.intro || PRACTICAL.checked) && <p class="small muted practical-foot">{[practical.taxFree && !practical.noTaxFree && PRACTICAL.intro, PRACTICAL.checked && `Checked ${PRACTICAL.checked}; rules change, so confirm anything that matters before you buy.`].filter(Boolean).join(" ")}</p>}
+      <script>import "../../scripts/pcards.ts";</script>
+    </section>}
+    {more.length > 0 && <section class="sec">
+      <SecHead title={L.moreGuides} />
+      <div class="g">{more.map((x) => <GuideCard guide={x} count={count(x.id)} />)}</div>
+    </section>}
+  </div>
+</Base>

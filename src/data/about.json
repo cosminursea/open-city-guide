@@ -1,0 +1,64 @@
+{
+  "title": "About",
+  "description": "What this guide is, and how a shop gets into it.",
+  "blocks": [
+    {
+      "type": "intro",
+      "title": "About",
+      "text": "This is the sample About page of Open City Guide. Say who you are, what you cover and who the guide is for. Two or three sentences are enough."
+    },
+    {
+      "type": "steps",
+      "title": "How an address gets in",
+      "items": [
+        {
+          "title": "Chosen by hand",
+          "text": "Say who chooses the shops and what they look for."
+        },
+        {
+          "title": "Checked",
+          "text": "Say how you check addresses and hours, and how often."
+        },
+        {
+          "title": "Honest about money",
+          "text": "Say whether shops can pay to appear. If anything is sponsored, say so plainly."
+        }
+      ]
+    },
+    {
+      "type": "columns",
+      "columns": [
+        {
+          "title": "Your own section",
+          "text": "Sections can be added, removed and reordered in the editor."
+        },
+        {
+          "title": "Kept current",
+          "text": "A short log of what changed, newest first.",
+          "showLog": true
+        }
+      ]
+    },
+    {
+      "type": "forms",
+      "suggest": {
+        "show": true,
+        "title": "Know a shop we should see?",
+        "text": "The form sends to the address you set under Forms and email.",
+        "buttonLabel": "Send it over"
+      }
+    }
+  ],
+  "log": [
+    {
+      "date": "Jan 2027",
+      "city": "paris",
+      "text": "First five sample addresses."
+    },
+    {
+      "date": "Jan 2027",
+      "city": "lisbon",
+      "text": "A new sample guide."
+    }
+  ]
+}

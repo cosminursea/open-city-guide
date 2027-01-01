@@ -1,0 +1,47 @@
+{
+  "name": "Grand Bazar",
+  "published": true,
+  "city": "paris",
+  "neighbourhood": "Saint-Germain",
+  "category": "lifestyle",
+  "categories": [
+    "lifestyle",
+    "fashion",
+    "beauty"
+  ],
+  "price": 3,
+  "address": "1 Example Street, Paris",
+  "lat": 48.8522,
+  "lng": 2.3289,
+  "timezone": "Europe/Paris",
+  "hours": {
+    "mon": "10:00-20:00",
+    "tue": "10:00-20:00",
+    "wed": "10:00-20:00",
+    "thu": "10:00-20:00",
+    "fri": "10:00-20:00",
+    "sat": "10:00-20:00",
+    "sun": "11:00-19:00"
+  },
+  "lede": "Five floors, one glass roof and a stationery hall worth the escalators.",
+  "description": "This sample is marked as a department store, which gets its own badge.",
+  "why": "We included it because a good guide needs one place to go when it rains.",
+  "lookFor": [
+    "Stationery hall",
+    "Rooftop café"
+  ],
+  "features": [
+    "cafe",
+    "taxfree"
+  ],
+  "tip": "Take the back staircase.",
+  "website": "https://grand-bazar.example",
+  "instagram": "",
+  "photos": [
+    {
+      "image": "/images/uploads/sample-grand-bazar.jpg"
+    }
+  ],
+  "placeholderHue": 40,
+  "storeType": "department"
+}

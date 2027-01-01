@@ -1,0 +1,19 @@
+---
+// Visible breadcrumbs plus the matching schema.org BreadcrumbList, from one list so they always agree.
+// The last item is the current page; it gets no link.
+import { SITE } from "../lib/settings";
+interface Props { items: { label: string; url?: string }[] }
+const { items } = Astro.props;
+const abs = (u: string) => new URL(u, SITE.url).toString();
+const ld = {
+  "@context": "https://schema.org", "@type": "BreadcrumbList",
+  itemListElement: items.map((it, i) => ({
+    "@type": "ListItem", position: i + 1, name: it.label,
+    item: i < items.length - 1 && it.url ? abs(it.url) : abs(Astro.url.pathname),
+  })),
+};
+---
+<nav class="crumbs" aria-label="Breadcrumb">
+  {items.map((it, i) => <>{i > 0 && <span aria-hidden="true"> / </span>}{i < items.length - 1 && it.url ? <a href={it.url}>{it.label}</a> : <span aria-current="page">{it.label}</span>}</>)}
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, "\\u003c")} />

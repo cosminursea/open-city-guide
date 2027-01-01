@@ -1,0 +1,46 @@
+{
+  "name": "Casa do Linho",
+  "published": true,
+  "city": "lisbon",
+  "neighbourhood": "Príncipe Real",
+  "category": "fashion",
+  "categories": [
+    "fashion",
+    "lifestyle"
+  ],
+  "price": 3,
+  "address": "1 Example Street, Lisbon",
+  "lat": 38.7157,
+  "lng": -9.1503,
+  "timezone": "Europe/Lisbon",
+  "hours": {
+    "mon": "10:30-19:00",
+    "tue": "10:30-19:00",
+    "wed": "10:30-19:00",
+    "thu": "10:30-19:00",
+    "fri": "10:30-19:00",
+    "sat": "11:00-18:00",
+    "sun": null
+  },
+  "lede": "Undyed linen, cut to order on the ground floor and sewn on the first.",
+  "description": "A sample clothing shop. Press Save on two or more shops in a city and the Saved page plans a walking route between them.",
+  "why": "We included it because you can watch the whole thing being made.",
+  "lookFor": [
+    "Linen shirts",
+    "Tea towels"
+  ],
+  "features": [
+    "independent",
+    "ownlabel",
+    "emerging"
+  ],
+  "tip": null,
+  "website": "https://casa-do-linho.example",
+  "instagram": "",
+  "photos": [
+    {
+      "image": "/images/uploads/sample-casa-do-linho.jpg"
+    }
+  ],
+  "placeholderHue": 42
+}
