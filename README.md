@@ -3,7 +3,8 @@
   <img src="docs/images/cover-light.png" alt="Open City Guide: make a guide to the shops you love, city by city. Line drawings of European landmarks in a row.">
 </picture>
 
-[![CI](https://github.com/cosminursea/open-city-guide/actions/workflows/ci.yml/badge.svg)](https://github.com/cosminursea/open-city-guide/actions/workflows/ci.yml)
+[![Checks](https://github.com/cosminursea/open-city-guide/actions/workflows/ci.yml/badge.svg)](https://github.com/cosminursea/open-city-guide/actions/workflows/ci.yml)
+[![WCAG 2.2 AA](https://img.shields.io/badge/target-WCAG_2.2_AA-black)](docs/accessibility.md)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-black)](LICENSE)
 [![Built with Astro](https://img.shields.io/badge/built%20with-Astro-black)](https://astro.build)
 
@@ -11,9 +12,11 @@ Everyone has a list of places they send friends to. Open City Guide turns yours 
 
 It also works for cafés, galleries or anything else with an address and opening hours. Content is plain JSON, there is no database server or map key to manage, and it can start on free hosting.
 
-**[Quick start](#quick-start)** · **[Put it online](#put-it-online)** · **[Make it yours](#make-it-yours)** · **[Contribute](#contributing)**
+**[Try it](https://cosminursea.github.io/open-city-guide/)** · **[Quick start](#quick-start)** · **[Put it online](#put-it-online)** · **[Make it yours](#make-it-yours)** · **[Contribute](#contributing)**
 
 ![A row of sample shops, each with an Open badge and a Save button](docs/images/city.png)
+
+The [live demo](https://cosminursea.github.io/open-city-guide/) shows the site with invented shops. Forms and the editor need the Cloudflare setup below, so they don’t work there.
 
 ## For visitors
 
