@@ -1,4 +1,3 @@
-import { esc } from "./dom";
 
 
 /* ---------- Search suggestions ---------- */
@@ -14,14 +13,43 @@ const addr = (n: number) => `${n} ${n === 1 ? "address" : "addresses"}`;
 
 input.addEventListener("input", () => {
   const q = input.value.trim().toLowerCase();
-  if (!q) { box.classList.remove("show"); box.innerHTML = ""; if (status) status.textContent = ""; return; }
-  const out: string[] = [];
-  idx.cities.filter((c) => c.name.toLowerCase().includes(q)).forEach((c) => out.push(`<a href="${c.url}">${esc(c.name)}<small>Guide, ${addr(c.n)}</small></a>`));
-  idx.shops.filter((s) => s.name.toLowerCase().includes(q)).slice(0, 5).forEach((s) => out.push(`<a href="${s.url}">${esc(s.name)}<small>${esc(s.city)}</small></a>`));
-  idx.features.filter((f) => f.name.toLowerCase().includes(q)).forEach((f) => out.push(`<a href="${f.url}">${esc(f.name)}<small>Feature</small></a>`));
-  out.push(`<a href="/addresses/?q=${encodeURIComponent(q)}">Search every address for “${esc(q)}”</a>`);
-  box.innerHTML = out.slice(0, 8).join(""); box.classList.add("show");
-  if (status) status.textContent = `${Math.min(out.length, 8)} suggestions. Press the down arrow to browse them.`;
+  if (!q) { box.classList.remove("show"); box.replaceChildren(); if (status) status.textContent = ""; return; }
+  const out: HTMLAnchorElement[] = [];
+  idx.cities.filter((c) => c.name.toLowerCase().includes(q)).forEach((c) => {
+    const a = document.createElement("a");
+    a.setAttribute("href", c.url);
+    a.append(document.createTextNode(c.name));
+    const sm = document.createElement("small");
+    sm.textContent = `Guide, ${addr(c.n)}`;
+    a.append(sm);
+    out.push(a);
+  });
+  idx.shops.filter((s) => s.name.toLowerCase().includes(q)).slice(0, 5).forEach((s) => {
+    const a = document.createElement("a");
+    a.setAttribute("href", s.url);
+    a.append(document.createTextNode(s.name));
+    const sm = document.createElement("small");
+    sm.textContent = s.city;
+    a.append(sm);
+    out.push(a);
+  });
+  idx.features.filter((f) => f.name.toLowerCase().includes(q)).forEach((f) => {
+    const a = document.createElement("a");
+    a.setAttribute("href", f.url);
+    a.append(document.createTextNode(f.name));
+    const sm = document.createElement("small");
+    sm.textContent = "Feature";
+    a.append(sm);
+    out.push(a);
+  });
+  const all = document.createElement("a");
+  all.setAttribute("href", `/addresses/?q=${encodeURIComponent(q)}`);
+  all.textContent = `Search every address for “${q}”`;
+  out.push(all);
+  const shown = out.slice(0, 8);
+  box.replaceChildren(...shown);
+  box.classList.add("show");
+  if (status) status.textContent = `${shown.length} suggestions. Press the down arrow to browse them.`;
 });
 form.addEventListener("submit", (e) => {
   const q = input.value.trim(); const city = idx.cities.find((c) => c.name.toLowerCase() === q.toLowerCase());
