@@ -14,8 +14,10 @@ if (!/^\/[\w.-]+$/.test(base ?? "") || !origin) {
 }
 const site = JSON.parse(fs.readFileSync("src/data/site.json", "utf8")).url.replace(/\/$/, "");
 const name = base.slice(1);
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const safeName = escapeRegExp(name);
 // A path from the root: one slash (not two), and not already inside the folder.
-const root = `\\/(?!\\/|${name}(?:\\/|["'\`?#]))`;
+const root = `\\/(?!\\/|${safeName}(?:\\/|["'\`?#]))`;
 // Pages the site can link to, and folders its files live in.
 const folders = fs.readdirSync("dist", { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).join("|");
 
