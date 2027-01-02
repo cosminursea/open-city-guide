@@ -10,13 +10,12 @@ const input = document.getElementById("hq") as HTMLInputElement;
 const box = document.getElementById("suggest")!;
 const status = document.getElementById("suggest-status");
 const addr = (n: number) => `${n} ${n === 1 ? "address" : "addresses"}`;
+// The full address of a link on this site, or null for anything else ("javascript:", another site).
+// Full, not just the path: a path can start with "//", which a browser reads as another site.
 const safeLocalUrl = (raw: string): string | null => {
   try {
-    const u = new URL(raw, window.location.origin);
-    if ((u.protocol === "http:" || u.protocol === "https:") && u.origin === window.location.origin) {
-      // The full address: a path alone can start with "//", which a browser reads as another site.
-      return u.href;
-    }
+    const url = new URL(raw, location.origin).href;
+    if (url.startsWith(`${location.origin}/`)) return url;
   } catch {}
   return null;
 };

@@ -109,7 +109,7 @@ export function stopRow(o: { s: RShop; k: number; day: number; isToday: boolean;
   const h = o.s.h[o.day];
   return `<li class="stop${h && o.isToday && o.now >= mins(closes(h)) ? " is-past" : ""}">${o.leg ? `<p class="stop-leg">${esc(o.leg)}</p>` : ""}
     <div class="stop-row"><span class="stop-n" aria-hidden="true">${o.k}</span>
-      <div class="stop-main">${o.time ? `<span class="stop-time">${esc(o.time)}</span> ` : ""}<a class="nm" href="${o.s.url}">${esc(o.s.name)}</a>
+      <div class="stop-main">${o.time ? `<span class="stop-time">${esc(o.time)}</span> ` : ""}<a class="nm" href="${esc(o.s.url)}">${esc(o.s.name)}</a>
         ${o.meta ? `<p class="small muted">${esc(o.meta)}</p>` : ""}${o.text ? `<p class="stop-text">${esc(o.text)}</p>` : ""}</div>
       <div class="stop-hours">${h ? `<time>${rangesText(h)}</time>` : ""}${stopStatus(h, o.isToday, o.now)}</div>
       <div class="stop-save">${saveBtn(o.s)}</div></div></li>`;

@@ -120,7 +120,7 @@ function cardHtml(p: ShopPoint | CityPoint) {
   const art = p.kind === "city" && !p.photo && p.art ? p.art : null;
   const pic = p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async" />`
     : art ? `<svg class="ph-art" viewBox="0 0 240 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${art.map((l) => `<path d="${esc(l.d)}"${l.fine ? ' class="f"' : ""}/>`).join("")}</svg>` : "";
-  const thumb = `<a class="mc-img ph${p.photo ? " has-img" : art ? " has-art" : ""}" href="${esc(p.url)}" style="--h:${p.hue}" tabindex="-1" aria-hidden="true">${pic}<span class="mc-go">${go}</span></a>`;
+  const thumb = `<a class="mc-img ph${p.photo ? " has-img" : art ? " has-art" : ""}" href="${esc(p.url)}" style="--h:${Number(p.hue)}" tabindex="-1" aria-hidden="true">${pic}<span class="mc-go">${go}</span></a>`;
   if (p.kind === "shop") {
     const h = hoursData.shops[p.id], st = h ? status(h) : null;
     return `${thumb}<div class="mc-body"><span class="label">${esc(p.label)}</span><a class="mc-name" href="${esc(p.url)}">${esc(p.name)}</a>
@@ -128,8 +128,9 @@ function cardHtml(p: ShopPoint | CityPoint) {
       ${st ? `<p class="mc-status"><span class="sdot${st.open ? " open" : st.unknown ? " unknown" : ""}"></span>${esc(st.text)}</p>` : ""}</div>`;
   }
   const open = Object.values(hoursData.shops).filter((s) => s.city === p.id && status(s).open).length;
+  const count = Number(p.count);
   return `${thumb}<div class="mc-body"><span class="label">${esc(p.country)}</span><a class="mc-name" href="${esc(p.url)}">${esc(p.name)}</a>
-    <p class="mc-addr">${p.count} ${p.count === 1 ? "address" : "addresses"}, local time ${localNow(p.tz).time}</p>
+    <p class="mc-addr">${count} ${count === 1 ? "address" : "addresses"}, local time ${localNow(p.tz).time}</p>
     <p class="mc-status"><span class="sdot${open ? " open" : ""}"></span>${open} open now</p></div>`;
 }
 
