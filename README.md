@@ -69,12 +69,11 @@ Then go to http://localhost:4321/admin/. There is no sign-in on your computer, a
 
 **1. Add your details**
 
-| File | Change |
-|---|---|
-| `src/data/site.json` | `name`, `tagline` and `url` |
-| `public/admin/config.yml` | `repo`, `base_url`, `site_url` and `display_url` |
+```bash
+npm run setup
+```
 
-No domain yet? Use `https://YOUR-PROJECT.pages.dev` as the address.
+It asks for your guide's name, address and GitHub repository. No domain yet? Use `https://YOUR-PROJECT.pages.dev` as the address. To remove the sample shops too, run `npm run setup -- --empty`.
 
 **2. Push it to your own GitHub repository**
 
@@ -93,11 +92,29 @@ git push -u origin main
 
 Choose your repository, with the build command `npm run build` and the output folder `dist`. Your site is now live, and every push to `main` updates it.
 
-**4. Turn on the editor (optional)**
+**4. Turn on the editor and the forms (optional)**
 
-The online editor needs a GitHub sign-in app and Cloudflare's key-value storage. Follow the [editor setup](docs/editor.md#one-time-setup-about-10-minutes-all-in-the-browser), including the two-step sign-in section, then open `/admin/` on your site.
+```bash
+npm run cloudflare
+```
 
-For the forms, see the [deployment guide](docs/deploy.md).
+It creates the key-value storage, guides you through the GitHub sign-in app and sends your secrets straight to Cloudflare. Commit and push the `wrangler.jsonc` it writes, then open `/admin/` on your site and add a passkey.
+
+The [deployment guide](docs/deploy.md) covers each step in more detail, and common problems.
+
+## Make it yours
+
+| To change | Go to |
+|---|---|
+| Name, tagline, logo, menu, footer | `src/data/site.json` |
+| Home and About pages | `src/data/home.json`, `src/data/about.json` |
+| Categories and features | `src/data/taxonomy.json` |
+| Small texts on every page | `src/data/labels.json` |
+| Tax-free, Sunday and sales notes | `src/data/practical.json` |
+| Shops, city guides, articles | `src/content/` |
+| Type, colour and grid | `src/styles/global.css` |
+
+Everything except the styles can also be edited in the browser.
 
 ## Commands
 
@@ -107,6 +124,10 @@ For the forms, see the [deployment guide](docs/deploy.md).
 | `npm run build` | Builds it into `dist/` |
 | `npm run preview` | Shows the built site on your computer |
 | `npm test` | Runs the automated tests |
+| `npm run setup` | Sets the name, address and repository |
+| `npm run cloudflare` | Sets up the editor and forms in Cloudflare |
+| `npm run photos:missing` | Lists shops with fewer than two photos |
+| `npm run photos:unused` | Lists uploaded photos that nothing uses |
 | `npx decap-server` | Lets you use the editor on your computer |
 
 ## Documentation
