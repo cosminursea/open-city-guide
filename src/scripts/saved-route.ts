@@ -90,7 +90,7 @@ function render(focus?: string) {
       <div class="plan-actions">${mapsLinks(route).map((l, i) => `<a class="btn sm${i ? " light" : ""}" href="${esc(l.url)}" target="_blank" rel="noopener">${l.label}</a>`).join("")}${mapToggleBtn(mapWrap)}</div>`
     : `<div class="plan-empty">None of your saved shops in ${esc(c.name)} are open ${esc(word)}. Try another day.</div>`;
   main.innerHTML = lateNote + head + body + `<div class="plan-foot"><span class="small muted">Stops are ordered around opening hours, about 40 minutes in each.</span>
-    <span class="plan-links"><a class="lnk" href="${c.url}">Add more from the ${esc(c.name)} guide</a></span></div>`;
+    <span class="plan-links"><a class="lnk" href="${esc(c.url)}">Add more from the ${esc(c.name)} guide</a></span></div>`;
   const actions = main.querySelector(".plan-actions");
   if (on && actions) { actions.append(exportsEl); actions.after(helpEl); }
   statusEl.textContent = `${c.name} ${word}: ${plural(route.length, "stop")}.`;
