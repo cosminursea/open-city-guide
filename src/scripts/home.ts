@@ -14,7 +14,8 @@ const safeLocalUrl = (raw: string): string | null => {
   try {
     const u = new URL(raw, window.location.origin);
     if ((u.protocol === "http:" || u.protocol === "https:") && u.origin === window.location.origin) {
-      return `${u.pathname}${u.search}${u.hash}`;
+      // The full address: a path alone can start with "//", which a browser reads as another site.
+      return u.href;
     }
   } catch {}
   return null;
