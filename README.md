@@ -52,42 +52,52 @@ You need [Node.js](https://nodejs.org) 22.12 or newer.
 git clone https://github.com/cosminursea/open-city-guide.git my-guide
 cd my-guide
 npm install
-npm run dev        # http://localhost:4321
+npm run dev
 ```
 
-The sample site has three cities and 15 invented shops, with pictures drawn for this project. When you're ready to replace them:
+Open http://localhost:4321. The sample site has three cities and 15 invented shops, with pictures drawn for this project.
+
+To try the editor, keep that running and open a second terminal in the same folder:
 
 ```bash
-npm run setup -- --empty    # asks for your name, address and repository, then clears the samples
+npx decap-server
 ```
 
-Use `npm run setup` on its own to keep the samples while you work.
+Then go to http://localhost:4321/admin/. There is no sign-in on your computer, and changes save straight to your files.
 
 ## Put it online
 
-| Step | What you do | What you get |
-|---|---|---|
-| 1 | Push your copy to your own GitHub repository | A home for your content |
-| 2 | Connect it to Cloudflare Pages (build `npm run build`, output `dist`) | A live site |
-| 3 | Run `npm run cloudflare`, then commit and push | The editor and forms |
+**1. Add your details**
 
-The command creates the key-value storage, guides you through the GitHub sign-in app and sends your secrets straight to Cloudflare. Email and the spam check are optional.
-
-Follow the [step-by-step deployment guide](docs/deploy.md), which also covers common problems.
-
-## Make it yours
-
-| To change | Go to |
+| File | Change |
 |---|---|
-| Name, tagline, logo, menu, footer | `src/data/site.json` |
-| Home and About pages | `src/data/home.json`, `src/data/about.json` |
-| Categories and features | `src/data/taxonomy.json` |
-| Small texts on every page | `src/data/labels.json` |
-| Tax-free, Sunday and sales notes | `src/data/practical.json` |
-| Shops, city guides, articles | `src/content/` |
-| Type, colour and grid | `src/styles/global.css` |
+| `src/data/site.json` | `name`, `tagline` and `url` |
+| `public/admin/config.yml` | `repo`, `base_url`, `site_url` and `display_url` |
 
-Everything except the styles can also be edited in the browser.
+No domain yet? Use `https://YOUR-PROJECT.pages.dev` as the address.
+
+**2. Push it to your own GitHub repository**
+
+Create an empty repository on GitHub, then:
+
+```bash
+rm -rf .git
+git init -b main
+git add .
+git commit -m "First version"
+git remote add origin https://github.com/YOUR-NAME/YOUR-REPO.git
+git push -u origin main
+```
+
+**3. Connect Cloudflare Pages**
+
+Choose your repository, with the build command `npm run build` and the output folder `dist`. Your site is now live, and every push to `main` updates it.
+
+**4. Turn on the editor (optional)**
+
+The online editor needs a GitHub sign-in app and Cloudflare's key-value storage. Follow the [editor setup](docs/editor.md#one-time-setup-about-10-minutes-all-in-the-browser), including the two-step sign-in section, then open `/admin/` on your site.
+
+For the forms, see the [deployment guide](docs/deploy.md).
 
 ## Commands
 
@@ -95,11 +105,9 @@ Everything except the styles can also be edited in the browser.
 |---|---|
 | `npm run dev` | Runs the site on your computer |
 | `npm run build` | Builds it into `dist/` |
+| `npm run preview` | Shows the built site on your computer |
 | `npm test` | Runs the automated tests |
-| `npm run setup` | Sets the name, address and repository |
-| `npm run cloudflare` | Sets up the editor and forms in Cloudflare |
-| `npm run photos:missing` | Lists shops with fewer than two photos |
-| `npm run photos:unused` | Lists uploaded photos that nothing uses |
+| `npx decap-server` | Lets you use the editor on your computer |
 
 ## Documentation
 
