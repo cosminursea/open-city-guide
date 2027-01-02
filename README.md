@@ -10,7 +10,7 @@
 
 Everyone has a list of places they send friends to. Open City Guide turns yours into a website: a page for each shop, a guide for each city and a walking route for the afternoon.
 
-It also works for cafés, galleries or anything else with an address and opening hours. Content is plain JSON, there is no database server or map key to manage, and it can start on free hosting.
+It also works for cafés, galleries or anything else with an address and opening hours. Content is plain JSON, maps need no API key, and it can start on Cloudflare's free plan. The online editor also uses Cloudflare's key-value storage.
 
 **[Try it](https://cosminursea.github.io/open-city-guide/)** · **[Quick start](#quick-start)** · **[Put it online](#put-it-online)** · **[Make it yours](#make-it-yours)** · **[Contribute](#contributing)**
 
