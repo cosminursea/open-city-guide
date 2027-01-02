@@ -1,0 +1,22 @@
+# Settings for running the editor sign-in and the forms on your own computer.
+# Copy this file to .dev.vars and fill in what you need. Never commit .dev.vars: it holds secrets.
+#
+#   cp .dev.vars.example .dev.vars
+#   npm run build && npx wrangler pages dev dist
+#
+# What each one does: docs/deploy.md, "Settings in Cloudflare".
+
+# Editor sign-in
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+GITHUB_REPO=your-name/your-guide
+EDITOR_GITHUB_USERS=your-name
+
+# Sending the forms by email (optional)
+RESEND_API_KEY=
+
+# Spam check on the forms (optional)
+TURNSTILE_SECRET_KEY=
+
+# Hides the whole site behind a password (optional)
+SITE_PASSWORD=
