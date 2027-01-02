@@ -10,6 +10,15 @@ const input = document.getElementById("hq") as HTMLInputElement;
 const box = document.getElementById("suggest")!;
 const status = document.getElementById("suggest-status");
 const addr = (n: number) => `${n} ${n === 1 ? "address" : "addresses"}`;
+const safeLocalUrl = (raw: string): string | null => {
+  try {
+    const u = new URL(raw, window.location.origin);
+    if ((u.protocol === "http:" || u.protocol === "https:") && u.origin === window.location.origin) {
+      return `${u.pathname}${u.search}${u.hash}`;
+    }
+  } catch {}
+  return null;
+};
 
 input.addEventListener("input", () => {
   const q = input.value.trim().toLowerCase();
@@ -53,7 +62,12 @@ input.addEventListener("input", () => {
 });
 form.addEventListener("submit", (e) => {
   const q = input.value.trim(); const city = idx.cities.find((c) => c.name.toLowerCase() === q.toLowerCase());
-  if (!q) e.preventDefault(); else if (city) { e.preventDefault(); location.href = city.url; }
+  if (!q) e.preventDefault();
+  else if (city) {
+    e.preventDefault();
+    const safeUrl = safeLocalUrl(city.url);
+    if (safeUrl) location.href = safeUrl;
+  }
 });
 document.addEventListener("click", (e) => { if (!(e.target as HTMLElement).closest("#hero-form")) box.classList.remove("show"); });
 // City shortcuts: a few by default; "All cities" or focusing the search box shows the rest.
