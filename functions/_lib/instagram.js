@@ -64,7 +64,7 @@ export function idToDate(id, now = Date.now()) {
   return ms > Date.UTC(2010, 9, 1) && ms < now + 864e5 ? new Date(ms).toISOString() : null;
 }
 
-const unescapeHtml = (s) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;|&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#064;/g, "@");
+const unescapeHtml = (s) => s.replace(/&quot;/g, '"').replace(/&#0?39;|&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#064;/g, "@").replace(/&amp;/g, "&");
 const USERNAME = /^[A-Za-z0-9._]{1,30}$/;
 
 // The smallest size of a photo that is still sharp as a thumbnail (about 320 px wide or more).
