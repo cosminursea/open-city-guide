@@ -25,8 +25,10 @@ input.addEventListener("input", () => {
   if (!q) { box.classList.remove("show"); box.replaceChildren(); if (status) status.textContent = ""; return; }
   const out: HTMLAnchorElement[] = [];
   idx.cities.filter((c) => c.name.toLowerCase().includes(q)).forEach((c) => {
+    const safeUrl = safeLocalUrl(c.url);
+    if (!safeUrl) return;
     const a = document.createElement("a");
-    a.setAttribute("href", c.url);
+    a.setAttribute("href", safeUrl);
     a.append(document.createTextNode(c.name));
     const sm = document.createElement("small");
     sm.textContent = `Guide, ${addr(c.n)}`;
@@ -34,8 +36,10 @@ input.addEventListener("input", () => {
     out.push(a);
   });
   idx.shops.filter((s) => s.name.toLowerCase().includes(q)).slice(0, 5).forEach((s) => {
+    const safeUrl = safeLocalUrl(s.url);
+    if (!safeUrl) return;
     const a = document.createElement("a");
-    a.setAttribute("href", s.url);
+    a.setAttribute("href", safeUrl);
     a.append(document.createTextNode(s.name));
     const sm = document.createElement("small");
     sm.textContent = s.city;
@@ -43,8 +47,10 @@ input.addEventListener("input", () => {
     out.push(a);
   });
   idx.features.filter((f) => f.name.toLowerCase().includes(q)).forEach((f) => {
+    const safeUrl = safeLocalUrl(f.url);
+    if (!safeUrl) return;
     const a = document.createElement("a");
-    a.setAttribute("href", f.url);
+    a.setAttribute("href", safeUrl);
     a.append(document.createTextNode(f.name));
     const sm = document.createElement("small");
     sm.textContent = "Feature";
